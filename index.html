@@ -1413,6 +1413,9 @@
                         </div>
 
                         <div class="action-stack">
+                            <button type="button" class="btn btn-primary" onclick="generateFormalOffer()">
+                                📄 Generate Penawaran (Format Surat PDF)
+                            </button>
                             <button type="button" class="btn btn-success" onclick="copyToWhatsApp()">
                                 📋 Salin Penawaran (Format WhatsApp)
                             </button>
@@ -2171,6 +2174,7 @@
 
         // 7. FORMAT PENAWARAN WHATSAPP & CLIPBOARD
         function buildWhatsAppTextReguler(d) {
+            latestProposalData = { mode: 'REGULER', data: d };
             let lines = [];
             lines.push(`*SIMULASI PREMI ASURANSI KENDARAAN BERMOTOR*`);
             lines.push(`*(Produk Reguler - Tarif Dasar OJK)*`);
@@ -2211,6 +2215,7 @@
         }
 
         function buildWhatsAppTextExclusive(d) {
+            latestProposalData = { mode: 'EXCLUSIVE', data: d };
             let lines = [];
             lines.push(`*SIMULASI PREMI SIMAS MOBIL EXCLUSIVE*`);
             lines.push(`*(PT Asuransi Sinar Mas - RIPLAY Juli 2026)*`);
@@ -2244,6 +2249,117 @@
             lines.push(``);
             lines.push(`_Sudah termasuk: RSMDCC, Banjir/Angin Topan, Gempa Bumi/Tsunami, Derek Kecelakaan (Jabodetabek), Bengkel Authorized, Santunan CTL Rp 20 Jt & Santunan Meninggal Dunia Rp 15 Jt._`);
             lastCalculationSummaryText = lines.join('\n');
+        }
+
+        // GENERATE PENAWARAN FORMAL DALAM FORMAT SURAT 2 HALAMAN
+        let latestProposalData = null;
+
+        function proposalEscape(value) {
+            return String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[ch]));
+        }
+
+        function generateFormalOffer() {
+            if (!latestProposalData) calculateAll();
+            if (!latestProposalData) return showToast('Data perhitungan belum tersedia.');
+
+            const mode = latestProposalData.mode;
+            const d = latestProposalData.data;
+            const exclusive = mode === 'EXCLUSIVE';
+            const name = (d.clientName || '').trim() || 'Calon Tertanggung';
+            const recipient = /^(bpk\.?|bapak|ibu|sdr\.?|sdri\.?)/i.test(name) ? name : 'Bpk. ' + name;
+            const vehicle = (d.clientCar || '').trim() || '-';
+            const hp = formatRupiah(d.up);
+            const date = new Date().toLocaleDateString('id-ID', {day:'2-digit',month:'long',year:'numeric'});
+
+            const covers = [];
+            if (exclusive) {
+                covers.push('Comprehensive++ (gabungan)', 'Huru-hara, pemogokan, kerusuhan dan tindakan jahat (RSMDCC)',
+                    'Banjir termasuk Angin Topan', 'Gempa Bumi termasuk Tsunami', 'Terorisme & Sabotase',
+                    'Perlengkapan non-standar sesuai ketentuan produk', 'Bengkel authorized dan layanan bantuan darurat sesuai ketentuan produk');
+            } else {
+                covers.push(d.covLabel === 'Total Loss Only (TLO)' ? 'Total Loss Only (TLO)' : 'Comprehensive (gabungan)');
+                (d.ridersSummary || []).forEach(r => covers.push(r.title + (r.desc ? ' — ' + r.desc : '')));
+            }
+            const coverHtml = covers.map(x => '<li>' + proposalEscape(x) + '</li>').join('');
+
+            const rows = [];
+            if (exclusive) {
+                let rate = formatPercent(d.baseCompPlusRate);
+                if (d.ageLoading > 0) rate += ' + Loading Usia ' + formatPercent(d.ageLoading);
+                if (d.mazdaLoading > 0) rate += ' + Loading Mazda ' + formatPercent(d.mazdaLoading);
+                if (d.ageLoading > 0 || d.mazdaLoading > 0) rate += ' = ' + formatPercent(d.totalRate);
+                rows.push({label:'Comprehensive++ + loading', formula:rate + ' × ' + hp, amount:d.basePremi});
+            } else {
+                let rate = formatPercent(d.finalBaseRate);
+                if (d.covType === 'COMPREHENSIVE' && d.vehicleAge > 5)
+                    rate = formatPercent(d.selectedBaseRate) + ' + Loading Usia ' + d.ageLoadingFactorPct + '% = ' + formatPercent(d.finalBaseRate);
+                rows.push({label:d.covLabel, formula:rate + ' × ' + hp, amount:d.basePremi});
+            }
+            (d.ridersSummary || []).forEach(r => rows.push({label:r.title, formula:r.desc || '-', amount:r.premi}));
+            const rowsHtml = rows.map(r => '<tr><td>' + proposalEscape(r.label) + '</td><td>' +
+                proposalEscape(r.formula) + '</td><td class="money">' + proposalEscape(formatRupiah(r.amount)) + '</td></tr>').join('');
+
+            const discountHtml = d.discountPct > 0
+                ? '<tr><td colspan="2">Diskon ' + proposalEscape(d.discountPct) + '%</td><td class="money">(' + proposalEscape(formatRupiah(d.discountAmount)) + ')</td></tr>' : '';
+            const adminHtml = d.adminFee > 0
+                ? '<tr><td colspan="2">Biaya Administrasi</td><td class="money">' + proposalEscape(formatRupiah(d.adminFee)) + '</td></tr>' : '';
+            const ageValue = exclusive ? d.exAge : d.vehicleAge;
+            const ageHtml = ageValue > 0 ? '<div class="detail"><span>Usia Kendaraan</span><span>: ' + proposalEscape(ageValue) + ' Tahun</span></div>' : '';
+            const usageHtml = '<div class="detail"><span>Penggunaan</span><span>: ' + proposalEscape(exclusive ? d.usageLabel : 'Pribadi / Dinas') + '</span></div>';
+            const ownRiskHtml = exclusive
+                ? '<li>Kerusakan sebagian / total: Rp 300.000 per kejadian.</li><li>Huru-hara, Terorisme, Banjir dan Gempa: 10% dari klaim, minimum Rp 500.000 per kejadian.</li>'
+                : '<li>Kerugian sebagian (jaminan standar): Rp 300.000 per kejadian.</li><li>Kerugian total / pencurian (jaminan standar): 5% dari Harga Pertanggungan.</li><li>Kerugian sebagian (jaminan perluasan): 10% dari klaim, minimum Rp 500.000.</li><li>Kerugian total / pencurian (jaminan perluasan): 10% dari klaim, minimum Rp 500.000.</li><li>Constructive Total Loss: 10% dari klaim, minimum Rp 500.000.</li>';
+
+            const w = window.open('', '_blank');
+            if (!w) return showToast('Izinkan pop-up browser untuk membuat penawaran.');
+            const html = [
+                '<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><title>Penawaran Asuransi Mobil</title>',
+                '<style>',
+                '@page{size:A4;margin:17mm 16mm 16mm}*{box-sizing:border-box}body{font-family:"Times New Roman",serif;color:#171717;font-size:11.5pt;line-height:1.42;margin:0}',
+                '.page{min-height:263mm;page-break-after:always}.page:last-child{page-break-after:auto}.brand{display:flex;align-items:center;gap:10px;margin:0 0 20mm;font-family:Arial,sans-serif}',
+                '.mark{width:46px;height:46px;border:4px solid #c8102e;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#c8102e;font-size:23px;font-weight:bold}',
+                '.brandname{font-size:22px;line-height:1;font-weight:bold}.brandname small{display:block;font-size:10px;font-weight:600}',
+                '.date{text-align:right;margin-bottom:9mm}.recipient{line-height:1.7;margin-bottom:8mm}.subject{font-weight:bold;margin-bottom:7mm}p{text-align:justify;margin:0 0 5mm}',
+                '.detail{display:flex;margin:2px 0}.detail span:first-child{width:43%;flex-shrink:0}.detail span:last-child{flex:1}',
+                'ul{margin:1mm 0 3mm;padding-left:22px}li{margin:1.2mm 0}.section{margin-top:4mm}.premium-title{font-weight:bold;margin:3mm 0}',
+                'table{width:100%;border-collapse:collapse;font-size:10.5pt}th,td{padding:2.1mm 1mm;vertical-align:top}th{text-align:left;border-bottom:1px solid #333;font-weight:normal}td{border-bottom:1px solid #ddd}',
+                '.money{text-align:right;white-space:nowrap;width:27%}.formula{width:35%}.total td{border-top:1px solid #333;border-bottom:0;font-weight:bold;padding-top:3mm}.grand td{border-top:1px solid #333;border-bottom:3px double #333;font-weight:bold;font-size:12pt;padding-top:3mm}',
+                '.closing{margin-top:13mm}.signature{margin-top:13mm;line-height:1.55}.signname{font-weight:bold;margin-top:17mm}.contact{font-size:10pt}',
+                '@media screen{body{background:#e5e7eb;padding:12px}.page{background:white;max-width:210mm;margin:0 auto 14px;padding:17mm 16mm;box-shadow:0 2px 12px #0002;min-height:297mm}}',
+                '</style></head><body>',
+                '<section class="page"><div class="brand"><div class="mark">S</div><div class="brandname">asuransi<br>sinarmas<small>PT. Asuransi Sinar Mas</small></div></div>',
+                '<div class="date">Tangerang Selatan, ' + proposalEscape(date) + '</div>',
+                '<div class="recipient">Kepada Yth.<br>' + proposalEscape(recipient) + '<br>Di tempat</div>',
+                '<div class="subject">Perihal : Penawaran Asuransi Mobil</div><p>Dengan hormat,</p>',
+                '<p>Sebelumnya kami sampaikan terima kasih atas kepercayaan Bapak/Ibu terhadap perusahaan kami untuk mengasuransikan kendaraan di PT. Asuransi Sinar Mas. Bersama ini kami sampaikan Term / Condition sebagai berikut:</p>',
+                '<div class="detail"><span>Jenis Kendaraan / Tahun</span><span>: ' + proposalEscape(vehicle) + '</span></div>',
+                '<div class="detail"><span>Harga Pertanggungan</span><span>: ' + proposalEscape(hp) + '</span></div>',
+                usageHtml,
+                '<div class="detail"><span>Kategori / Wilayah</span><span>: ' + proposalEscape(d.katName || '') + ' / ' + proposalEscape(d.regionLabel || '') + '</span></div>',
+                ageHtml,
+                '<div class="detail section"><span>Kondisi Pertanggungan</span><span>:</span></div><ul>' + coverHtml + '</ul>',
+                '<div class="section"><strong>Risiko Sendiri (Own Risk)</strong></div><ul>' + ownRiskHtml + '</ul></section>',
+                '<section class="page"><div class="brand"><div class="mark">S</div><div class="brandname">asuransi<br>sinarmas<small>PT. Asuransi Sinar Mas</small></div></div>',
+                '<div class="detail"><span>Harga Pertanggungan (HP)</span><span>: ' + proposalEscape(hp) + '</span></div>',
+                '<div class="detail"><span>Rate Kategori</span><span>: ' + proposalEscape(exclusive ? formatPercent(d.baseCompPlusRate) : formatPercent(d.selectedBaseRate)) + '</span></div>',
+                ageValue > 0 ? '<div class="detail"><span>Loading Usia</span><span>: ' + proposalEscape(exclusive ? formatPercent(d.ageLoading) : (d.ageLoadingFactorPct || 0) + '% dari rate dasar') + '</span></div>' : '',
+                '<div class="premium-title">Perhitungan Premi :</div><table><thead><tr><th>Uraian</th><th class="formula">Rate / Dasar Perhitungan</th><th class="money">Premi</th></tr></thead><tbody>',
+                rowsHtml,
+                '<tr class="total"><td colspan="2">Total Premi sebelum biaya administrasi</td><td class="money">' + proposalEscape(formatRupiah(d.subtotal)) + '</td></tr>',
+                discountHtml, adminHtml,
+                '<tr class="grand"><td colspan="2">Total Premi</td><td class="money">' + proposalEscape(formatRupiah(d.grandTotal)) + '</td></tr>',
+                '</tbody></table>',
+                d.hasUnderwritingWarning ? '<p style="font-size:10pt">Catatan: Limit TJH di atas Rp 100 juta memerlukan persetujuan Underwriting Kantor Pusat.</p>' : '',
+                '<p class="closing">Kami tunggu konfirmasi selanjutnya perihal penawaran asuransi tersebut. Jika ada yang ingin ditanyakan bisa hubungi kami. Atas perhatiannya kami ucapkan terima kasih.</p>',
+                '<div class="signature">Hormat Kami,<div class="signname">Jariah Hartati</div>PT. Asuransi Sinar Mas<div class="contact">Telepon: 021-7373380<br>WA: 085778589742<br>E-mail: msa.agt-bintaro@sinarmas.co.id</div></div>',
+                '<scr' + 'ipt>window.onload=function(){setTimeout(function(){window.focus();window.print()},400)};</scr' + 'ipt></section></body></html>'
+            ].join('');
+            w.document.open();
+            w.document.write(html);
+            w.document.close();
+            showToast('Dokumen penawaran siap dicetak / disimpan sebagai PDF.');
         }
 
         function showToast(msg) {
