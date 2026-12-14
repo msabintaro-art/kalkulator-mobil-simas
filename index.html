@@ -1,0 +1,2333 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator Premi Asuransi Kendaraan Bermotor</title>
+    <style>
+        /* ==========================================================================
+           CSS VARIABLES & RESET (Mandiri 100% Tanpa CDN Eksternal Agar Bisa Offline)
+           ========================================================================== */
+        :root {
+            --primary: #c8102e;       /* Merah Korporat Sinarmas */
+            --primary-dark: #9e0b22;
+            --primary-light: #fdf2f4;
+            --secondary: #1e293b;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --bg-body: #f1f5f9;
+            --bg-card: #ffffff;
+            --border: #cbd5e1;
+            --border-light: #e2e8f0;
+            --success: #059669;
+            --warning-bg: #fffbeb;
+            --warning-border: #f59e0b;
+            --warning-text: #b45309;
+            --radius: 10px;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.5;
+            padding-bottom: 40px;
+        }
+
+        /* ==========================================================================
+           HEADER & NAVIGATION
+           ========================================================================== */
+        header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 20px 24px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+            margin-bottom: 24px;
+        }
+
+        .header-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .brand-logo {
+            width: 44px;
+            height: 44px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+            font-weight: 900;
+            font-size: 20px;
+            flex-shrink: 0;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .brand-text h1 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+        }
+
+        .brand-text p {
+            font-size: 0.85rem;
+            opacity: 0.9;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        /* ==========================================================================
+           LAYOUT GRID
+           ========================================================================== */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 16px;
+            display: grid;
+            grid-template-columns: 1.45fr 1fr;
+            gap: 24px;
+            align-items: start;
+        }
+
+        @media (max-width: 960px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ==========================================================================
+           CARDS & SECTIONS
+           ========================================================================== */
+        .card {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-light);
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border-light);
+            background-color: #fafafa;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-header h2 {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--secondary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .step-badge {
+            background: var(--primary);
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+
+        .card-body {
+            padding: 20px;
+        }
+
+        /* ==========================================================================
+           FORM ELEMENTS
+           ========================================================================== */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        @media (max-width: 600px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--secondary);
+            margin-bottom: 6px;
+        }
+
+        .sub-label {
+            display: block;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            font-weight: 400;
+            margin-top: 2px;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            color: var(--text-main);
+            background-color: #fff;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(200, 16, 46, 0.12);
+        }
+
+        .input-group {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-prefix {
+            position: absolute;
+            left: 12px;
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 0.9rem;
+            pointer-events: none;
+        }
+
+        .input-suffix {
+            position: absolute;
+            right: 12px;
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 0.9rem;
+            pointer-events: none;
+        }
+
+        .input-group input.has-prefix {
+            padding-left: 38px;
+        }
+
+        .input-group input.has-suffix {
+            padding-right: 32px;
+        }
+
+        /* Radio Pill Buttons */
+        .radio-pills {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .radio-pills.three-cols {
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        @media (max-width: 500px) {
+            .radio-pills.three-cols {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .radio-pill {
+            position: relative;
+        }
+
+        .radio-pill input {
+            position: absolute;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .radio-pill label {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 10px 12px;
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 0;
+            font-size: 0.88rem;
+            transition: all 0.2s;
+            background: #fff;
+            height: 100%;
+        }
+
+        .radio-pill input:checked + label {
+            border-color: var(--primary);
+            background-color: var(--primary-light);
+            color: var(--primary-dark);
+            font-weight: 700;
+        }
+
+        /* ==========================================================================
+           RATE INFO BOX & REFERENCE TABLE
+           ========================================================================== */
+        .category-banner {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--primary);
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin-bottom: 16px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .category-badge {
+            background: var(--secondary);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.82rem;
+            font-weight: 700;
+        }
+
+        .rate-range-display {
+            font-size: 0.9rem;
+            color: var(--secondary);
+        }
+
+        .rate-range-display strong {
+            color: var(--primary);
+            font-size: 1rem;
+        }
+
+        /* ==========================================================================
+           RIDERS (PERLUASAN JAMINAN) LIST
+           ========================================================================== */
+        .rider-item {
+            border: 1px solid var(--border-light);
+            border-radius: 8px;
+            padding: 14px;
+            margin-bottom: 12px;
+            transition: border-color 0.2s, background-color 0.2s;
+        }
+
+        .rider-item.active {
+            border-color: #fca5a5;
+            background-color: #fffafa;
+        }
+
+        .rider-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .checkbox-wrapper {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            cursor: pointer;
+            margin: 0;
+        }
+
+        .checkbox-wrapper input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            margin-top: 2px;
+            accent-color: var(--primary);
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .rider-title {
+            font-weight: 600;
+            font-size: 0.92rem;
+            color: var(--text-main);
+        }
+
+        .rider-rate-tag {
+            background: #e2e8f0;
+            color: var(--secondary);
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 6px;
+            white-space: nowrap;
+        }
+
+        .rider-item.active .rider-rate-tag {
+            background: var(--primary);
+            color: white;
+        }
+
+        .rider-details {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px dashed var(--border);
+            display: none;
+        }
+
+        .rider-item.active .rider-details {
+            display: block;
+        }
+
+        .alert-warning {
+            background-color: var(--warning-bg);
+            border: 1px solid var(--warning-border);
+            color: var(--warning-text);
+            padding: 10px 12px;
+            border-radius: 6px;
+            font-size: 0.82rem;
+            margin-top: 8px;
+            font-weight: 500;
+        }
+
+        .alert-info {
+            background-color: #eff6ff;
+            border: 1px solid #93c5fd;
+            color: #1e40af;
+            padding: 12px 14px;
+            border-radius: 8px;
+            font-size: 0.83rem;
+            margin-bottom: 14px;
+        }
+
+        /* Product Mode Switcher */
+        .mode-switcher-bar {
+            max-width: 1200px;
+            margin: 0 auto 20px auto;
+            padding: 0 16px;
+        }
+
+        .mode-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            background: white;
+            padding: 8px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-light);
+        }
+
+        @media (max-width: 640px) {
+            .mode-tabs {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .mode-tab-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 16px;
+            border-radius: 8px;
+            border: 2px solid transparent;
+            background: #f8fafc;
+            color: var(--secondary);
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+        .mode-tab-btn:hover {
+            background: #f1f5f9;
+        }
+
+        .mode-tab-btn.active {
+            background: var(--primary-light);
+            border-color: var(--primary);
+            color: var(--primary-dark);
+        }
+
+        .mode-tab-title {
+            font-weight: 800;
+            font-size: 0.98rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .mode-tab-sub {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .mode-tab-btn.active .mode-tab-sub {
+            color: var(--primary-dark);
+            opacity: 0.85;
+        }
+
+        .badge-new {
+            background: var(--primary);
+            color: white;
+            font-size: 0.68rem;
+            padding: 2px 6px;
+            border-radius: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        /* Benefit & Own Risk Grid */
+        .benefit-list {
+            list-style: none;
+            font-size: 0.82rem;
+            color: var(--secondary);
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 6px;
+        }
+
+        .benefit-list li {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        .benefit-check {
+            color: var(--success);
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+
+        .tier-breakdown {
+            background: #f8fafc;
+            border: 1px solid var(--border-light);
+            border-radius: 6px;
+            padding: 8px 12px;
+            margin-top: 8px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        /* ==========================================================================
+           STICKY SUMMARY PANEL (KANAN)
+           ========================================================================== */
+        .summary-sticky {
+            position: sticky;
+            top: 20px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border-light);
+            font-size: 0.9rem;
+            gap: 12px;
+        }
+
+        .summary-row:last-child {
+            border-bottom: none;
+        }
+
+        .summary-row .label {
+            color: var(--text-muted);
+        }
+
+        .summary-row .label strong {
+            color: var(--text-main);
+            display: block;
+            font-weight: 600;
+        }
+
+        .summary-row .value {
+            font-weight: 600;
+            text-align: right;
+            white-space: nowrap;
+            color: var(--text-main);
+        }
+
+        .summary-divider {
+            height: 2px;
+            background: var(--border-light);
+            margin: 12px 0;
+        }
+
+        .total-box {
+            background: var(--primary-light);
+            border: 1.5px solid #fecdd3;
+            border-radius: 8px;
+            padding: 16px;
+            margin-top: 16px;
+        }
+
+        .total-label {
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--primary-dark);
+        }
+
+        .total-amount {
+            font-size: 1.75rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin-top: 4px;
+            word-break: break-word;
+        }
+
+        /* ==========================================================================
+           BUTTONS & TOAST
+           ========================================================================== */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 11px 16px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+        }
+
+        .btn-success {
+            background-color: var(--success);
+            color: white;
+            width: 100%;
+        }
+
+        .btn-success:hover {
+            background-color: #047857;
+        }
+
+        .btn-outline {
+            background-color: white;
+            color: var(--secondary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-outline:hover {
+            background-color: #f8fafc;
+            border-color: var(--secondary);
+        }
+
+        .btn-header {
+            background-color: rgba(255, 255, 255, 0.15);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            padding: 8px 14px;
+            font-size: 0.85rem;
+        }
+
+        .btn-header:hover {
+            background-color: rgba(255, 255, 255, 0.25);
+        }
+
+        .action-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        /* Collapsible Reference Table */
+        .ref-table-wrapper {
+            overflow-x: auto;
+            margin-top: 12px;
+        }
+
+        table.ref-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.8rem;
+            text-align: center;
+        }
+
+        table.ref-table th,
+        table.ref-table td {
+            border: 1px solid var(--border);
+            padding: 6px 8px;
+        }
+
+        table.ref-table th {
+            background: #f1f5f9;
+            font-weight: 700;
+            color: var(--secondary);
+        }
+
+        table.ref-table tr.highlight-row {
+            background-color: var(--primary-light);
+            font-weight: 700;
+            color: var(--primary-dark);
+        }
+
+        /* Toast Notification */
+        #toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: var(--secondary);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2);
+            opacity: 0;
+            transform: translateY(20px);
+            pointer-events: none;
+            transition: all 0.3s ease;
+            z-index: 9999;
+        }
+
+        #toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ==========================================================================
+           PRINT STYLES (Saat dicetak atau Save as PDF)
+           ========================================================================== */
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            header {
+                background: var(--primary) !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+                padding: 12px 16px;
+                margin-bottom: 16px;
+            }
+            .header-actions,
+            .no-print,
+            .action-stack,
+            .mode-switcher-bar {
+                display: none !important;
+            }
+            .container {
+                display: block;
+            }
+            .card {
+                box-shadow: none;
+                border: 1px solid #ccc;
+                break-inside: avoid;
+            }
+            .summary-sticky {
+                position: static;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- HEADER -->
+    <header>
+        <div class="header-container">
+            <div class="brand">
+                <div class="brand-logo">S</div>
+                <div class="brand-text">
+                    <h1>Kalkulator Premi Asuransi Kendaraan Bermotor</h1>
+                    <p>Sesuai Tabel Tarif Resmi OJK / Asuransi Sinarmas (Comprehensive &amp; TLO)</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button type="button" class="btn btn-header" onclick="resetForm()">↺ Reset Form</button>
+                <button type="button" class="btn btn-header" onclick="downloadHTML()">⬇ Simpan File .HTML</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MODE SWITCHER (PILIHAN PRODUK) -->
+    <div class="mode-switcher-bar">
+        <div class="mode-tabs">
+            <button type="button" class="mode-tab-btn active" id="tabReguler" onclick="switchProductMode('REGULER')">
+                <span class="mode-tab-title">1. Reguler (Tarif Dasar OJK)</span>
+                <span class="mode-tab-sub">Comprehensive &amp; TLO • Semua Jenis Kendaraan (Kat 1–8)</span>
+            </button>
+            <button type="button" class="mode-tab-btn" id="tabExclusive" onclick="switchProductMode('EXCLUSIVE')">
+                <span class="mode-tab-title">2. Simas Mobil Exclusive <span class="badge-new">Paket All-In</span></span>
+                <span class="mode-tab-sub">Comprehensive++ • Mobil Penumpang Pribadi/Dinas (RIPLAY Juli 2026)</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <main class="container">
+        <!-- KOLOM KIRI: INPUT DATA -->
+        <div class="left-column">
+            
+            <!-- LANGKAH 1: DATA KENDARAAN & PERTANGGUNGAN -->
+            <section class="card">
+                <div class="card-header">
+                    <h2><span class="step-badge">1</span> Data Kendaraan &amp; Pertanggungan Utama</h2>
+                </div>
+                <div class="card-body">
+                    <!-- Info Banner Khusus Simas Mobil Exclusive -->
+                    <div id="exclusiveProductInfo" class="alert-info" style="display:none;">
+                        <strong>Ketentuan Simas Mobil Exclusive:</strong> Khusus kendaraan angkutan penumpang (Non Bus &amp; Non Truk) penggunaan <strong>Pribadi / Dinas</strong>, usia maksimal 10 tahun, dan Harga Pertanggungan (TSI) s/d <strong>Rp 3.000.000.000</strong>. Sudah termasuk jaminan RSMDCC, Banjir, dan Gempa Bumi (Comprehensive++).
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="namaTertanggung">Nama Tertanggung <span style="font-weight:400; color:#64748b;">(Opsional)</span></label>
+                            <input type="text" id="namaTertanggung" placeholder="Contoh: Bpk. Budi Santoso" oninput="calculateAll()">
+                        </div>
+                        <div class="form-group">
+                            <label for="merkKendaraan">Merk / Tipe / Tahun <span style="font-weight:400; color:#64748b;">(Opsional)</span></label>
+                            <input type="text" id="merkKendaraan" placeholder="Contoh: Toyota Avanza G 2024" oninput="calculateAll()">
+                        </div>
+                    </div>
+
+                    <!-- Opsi Coverage (Khusus Mode Reguler) -->
+                    <div class="form-group" id="regulerCoverageGroup">
+                        <label>Jenis Pertanggungan (Coverage)</label>
+                        <div class="radio-pills">
+                            <div class="radio-pill">
+                                <input type="radio" name="coverageType" id="covComp" value="COMPREHENSIVE" checked onchange="calculateAll()">
+                                <label for="covComp">
+                                    <span>Comprehensive (All Risk)</span>
+                                    <span class="sub-label">Kerusakan sebagian &amp; total</span>
+                                </label>
+                            </div>
+                            <div class="radio-pill">
+                                <input type="radio" name="coverageType" id="covTlo" value="TLO" onchange="calculateAll()">
+                                <label for="covTlo">
+                                    <span>Total Loss Only (TLO)</span>
+                                    <span class="sub-label">Kerusakan &ge;75% atau hilang</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="form-group" id="regulerVehicleTypeGroup">
+                            <label for="vehicleType">Jenis Kendaraan</label>
+                            <select id="vehicleType" onchange="calculateAll()">
+                                <option value="NON_BUS_TRUK">Non Bus &amp; Non Truk (Mobil Penumpang)</option>
+                                <option value="TRUK_PICKUP">Truk &amp; Pick-Up (Kategori 6)</option>
+                                <option value="BUS">Bus (Kategori 7)</option>
+                                <option value="RODA_2">Kendaraan Roda 2 / Motor (Kategori 8)</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group" id="exclusiveUsageGroup" style="display:none;">
+                            <label for="exclusiveUsage">Penggunaan Kendaraan</label>
+                            <select id="exclusiveUsage" onchange="calculateAll()">
+                                <option value="PRIBADI">Pribadi</option>
+                                <option value="DINAS">Dinas</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="region">Wilayah Plat Nomor</label>
+                            <select id="region" onchange="calculateAll()">
+                                <option value="W1">Wilayah 1 (Sumatera &amp; Kepulauannya)</option>
+                                <option value="W2" selected>Wilayah 2 (DKI Jakarta, Jabar &amp; Banten)</option>
+                                <option value="W3">Wilayah 3 (Selain Wilayah 1 &amp; 2)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="hargaPertanggungan">Harga / Uang Pertanggungan (UP / TSI) Kendaraan</label>
+                        <div class="input-group">
+                            <span class="input-prefix">Rp</span>
+                            <input type="text" id="hargaPertanggungan" class="has-prefix" value="250.000.000" oninput="handleCurrencyInput(this); calculateAll();">
+                        </div>
+                        <div id="upTerbilangHint" style="font-size:0.78rem; color:var(--primary-dark); font-weight:600; margin-top:4px;">Terbilang: Rp 250 Juta</div>
+                        <div id="exclusiveTsiWarning" class="alert-warning" style="display:none;"></div>
+                    </div>
+
+                    <!-- Banner Kategori Otomatis -->
+                    <div class="category-banner">
+                        <div>
+                            <span class="category-badge" id="badgeKategori">Kategori 3</span>
+                            <span style="font-size:0.85rem; color:#475569; margin-left:6px;" id="descKategori">&gt; 200 juta s/d 400 juta</span>
+                        </div>
+                        <div class="rate-range-display">
+                            <span id="labelRangeRate">Range Rate:</span> <strong id="displayRangeRate">2,08% - 2,29%</strong>
+                        </div>
+                    </div>
+
+                    <!-- Pilihan Batas Rate (Khusus Mode Reguler) -->
+                    <div class="form-group" id="regulerRateModeGroup" style="margin-bottom:0;">
+                        <label>Pilihan Tarif Rate Dasar</label>
+                        <div class="radio-pills three-cols">
+                            <div class="radio-pill">
+                                <input type="radio" name="rateMode" id="rateMin" value="MIN" checked onchange="toggleCustomRate(); calculateAll();">
+                                <label for="rateMin">
+                                    <span>Batas Bawah</span>
+                                    <span class="sub-label" id="subRateMin">2,08%</span>
+                                </label>
+                            </div>
+                            <div class="radio-pill">
+                                <input type="radio" name="rateMode" id="rateMax" value="MAX" onchange="toggleCustomRate(); calculateAll();">
+                                <label for="rateMax">
+                                    <span>Batas Atas</span>
+                                    <span class="sub-label" id="subRateMax">2,29%</span>
+                                </label>
+                            </div>
+                            <div class="radio-pill">
+                                <input type="radio" name="rateMode" id="rateCustom" value="CUSTOM" onchange="toggleCustomRate(); calculateAll();">
+                                <label for="rateCustom">
+                                    <span>Custom Rate</span>
+                                    <span class="sub-label">Input manual (%)</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div id="customRateBox" style="display:none; margin-top:12px;">
+                            <label for="customRateInput">Masukkan Persentase Rate (dalam rentang batas bawah - atas)</label>
+                            <div class="input-group">
+                                <input type="number" id="customRateInput" class="has-suffix" step="0.001" oninput="calculateAll()">
+                                <span class="input-suffix">%</span>
+                            </div>
+                            <div id="customRateWarning" class="alert-warning" style="display:none;"></div>
+                        </div>
+
+                        <!-- Input Usia Kendaraan Khusus Reguler Comprehensive -->
+                        <div id="regulerAgeLoadingBox" style="margin-top:16px; padding-top:14px; border-top:1px dashed var(--border);">
+                            <div class="form-grid" style="align-items:end;">
+                                <div class="form-group" style="margin-bottom:0;">
+                                    <label for="regulerVehicleAge">Usia Kendaraan (Tahun)</label>
+                                    <div class="input-group">
+                                        <input type="number" id="regulerVehicleAge" class="has-suffix" value="0" min="0" max="30" oninput="if(this.value<0)this.value=0; calculateAll();">
+                                        <span class="input-suffix">Thn</span>
+                                    </div>
+                                    <span class="sub-label">0–5 thn: 0% | &gt;5 thn: +5%/thn dari rate dasar</span>
+                                </div>
+                                <div id="regulerAgeInfoBadge" style="background:#f8fafc; border:1px solid var(--border-light); border-radius:8px; padding:10px 12px; font-size:0.82rem; color:var(--secondary);">
+                                    <strong>Loading Usia: 0%</strong><br>
+                                    <span style="color:var(--text-muted);">Tidak ada tambahan loading usia</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pilihan Loading Usia & Merk Mazda (Khusus Mode Exclusive) -->
+                    <div id="exclusiveLoadingGroup" style="display:none;">
+                        <div class="form-group">
+                            <div class="form-grid" style="align-items:end;">
+                                <div class="form-group" style="margin-bottom:0;">
+                                    <label for="exclusiveVehicleAge">Usia Kendaraan (Tahun)</label>
+                                    <div class="input-group">
+                                        <input type="number" id="exclusiveVehicleAge" class="has-suffix" value="0" min="0" max="30" oninput="if(this.value<0)this.value=0; calculateAll();">
+                                        <span class="input-suffix">Thn</span>
+                                    </div>
+                                    <span class="sub-label">0–5 thn: 0% | &gt;5–10 thn: flat +0,50% (Maks. 10 thn)</span>
+                                </div>
+                                <div id="exclusiveAgeInfoBadge" style="background:#f8fafc; border:1px solid var(--border-light); border-radius:8px; padding:10px 12px; font-size:0.82rem; color:var(--secondary);">
+                                    <strong>Loading Usia (0 Thn): +0,00%</strong><br>
+                                    <span style="color:var(--text-muted);">Usia 0–5 tahun tidak dikenakan loading</span>
+                                </div>
+                            </div>
+                            <div id="exclusiveAgeMaxWarning" class="alert-warning" style="display:none; margin-top:10px;"></div>
+                        </div>
+
+                        <div class="rider-item" id="boxMazda" style="margin-bottom:0;">
+                            <div class="rider-header">
+                                <label class="checkbox-wrapper">
+                                    <input type="checkbox" id="chkMazda" onchange="toggleRider('boxMazda', this.checked); calculateAll();">
+                                    <div>
+                                        <div class="rider-title">Kendaraan Merk Mazda</div>
+                                        <div class="sub-label">Khusus merk Mazda dikenakan tambahan loading cat khusus</div>
+                                    </div>
+                                </label>
+                                <span class="rider-rate-tag">+ 0,50%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- LANGKAH 2A: PERLUASAN JAMINAN REGULER -->
+            <section class="card" id="regulerRidersSection">
+                <div class="card-header">
+                    <h2><span class="step-badge">2</span> Perluasan Jaminan (Opsional)</h2>
+                </div>
+                <div class="card-body">
+
+                    <!-- 1. Banjir & Angin Topan -->
+                    <div class="rider-item" id="boxBanjir">
+                        <div class="rider-header">
+                            <label class="checkbox-wrapper">
+                                <input type="checkbox" id="chkBanjir" onchange="toggleRider('boxBanjir', this.checked); calculateAll();">
+                                <div>
+                                    <div class="rider-title">1. Banjir termasuk Angin Topan</div>
+                                    <div class="sub-label">Dihitung dari Uang Pertanggungan (UP) Kendaraan</div>
+                                </div>
+                            </label>
+                            <span class="rider-rate-tag" id="tagBanjir">0,10% - 0,125%</span>
+                        </div>
+                        <div class="rider-details">
+                            <div class="radio-pills">
+                                <div class="radio-pill">
+                                    <input type="radio" name="banjirMode" id="banjirMin" value="MIN" checked onchange="calculateAll()">
+                                    <label for="banjirMin">Batas Bawah (<span id="lblBanjirMin">0,10%</span>)</label>
+                                </div>
+                                <div class="radio-pill">
+                                    <input type="radio" name="banjirMode" id="banjirMax" value="MAX" onchange="calculateAll()">
+                                    <label for="banjirMax">Batas Atas (<span id="lblBanjirMax">0,125%</span>)</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 2. Gempa Bumi & Tsunami -->
+                    <div class="rider-item" id="boxGempa">
+                        <div class="rider-header">
+                            <label class="checkbox-wrapper">
+                                <input type="checkbox" id="chkGempa" onchange="toggleRider('boxGempa', this.checked); calculateAll();">
+                                <div>
+                                    <div class="rider-title">2. Gempa Bumi &amp; Tsunami</div>
+                                    <div class="sub-label">Dihitung dari Uang Pertanggungan (UP) Kendaraan</div>
+                                </div>
+                            </label>
+                            <span class="rider-rate-tag" id="tagGempa">0,10% - 0,125%</span>
+                        </div>
+                        <div class="rider-details">
+                            <div class="radio-pills">
+                                <div class="radio-pill">
+                                    <input type="radio" name="gempaMode" id="gempaMin" value="MIN" checked onchange="calculateAll()">
+                                    <label for="gempaMin">Batas Bawah (<span id="lblGempaMin">0,10%</span>)</label>
+                                </div>
+                                <div class="radio-pill">
+                                    <input type="radio" name="gempaMode" id="gempaMax" value="MAX" onchange="calculateAll()">
+                                    <label for="gempaMax">Batas Atas (<span id="lblGempaMax">0,125%</span>)</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Catatan Own Risk Banjir/Gempa -->
+                    <div id="ownRiskNote" class="alert-warning" style="display:none; margin-bottom:12px;">
+                        <strong>Catatan Risiko Sendiri (Own Risk) Banjir &amp; Gempa Bumi:</strong><br>
+                        10% dari klaim yang disetujui, minimum Rp 500.000,00 per kejadian.
+                    </div>
+
+                    <!-- 3. Huru-hara dan SRCC -->
+                    <div class="rider-item" id="boxSrcc">
+                        <div class="rider-header">
+                            <label class="checkbox-wrapper">
+                                <input type="checkbox" id="chkSrcc" onchange="toggleRider('boxSrcc', this.checked); calculateAll();">
+                                <div>
+                                    <div class="rider-title">3. Huru-hara dan SRCC (Kerusuhan)</div>
+                                    <div class="sub-label">Berlaku sama untuk semua wilayah</div>
+                                </div>
+                            </label>
+                            <span class="rider-rate-tag" id="tagSrcc">0,05%</span>
+                        </div>
+                    </div>
+
+                    <!-- 4. Terorisme dan Sabotase -->
+                    <div class="rider-item" id="boxTeror">
+                        <div class="rider-header">
+                            <label class="checkbox-wrapper">
+                                <input type="checkbox" id="chkTeror" onchange="toggleRider('boxTeror', this.checked); calculateAll();">
+                                <div>
+                                    <div class="rider-title">4. Terorisme dan Sabotase</div>
+                                    <div class="sub-label">Berlaku sama untuk semua wilayah</div>
+                                </div>
+                            </label>
+                            <span class="rider-rate-tag" id="tagTeror">0,05%</span>
+                        </div>
+                    </div>
+
+                    <!-- 5. TJH Pihak Ketiga (Progressive) -->
+                    <div class="rider-item" id="boxTjh">
+                        <div class="rider-header">
+                            <label class="checkbox-wrapper">
+                                <input type="checkbox" id="chkTjh" onchange="toggleRider('boxTjh', this.checked); calculateAll();">
+                                <div>
+                                    <div class="rider-title">5. Tanggung Jawab Hukum Pihak Ketiga (TJH / TPL)</div>
+                                    <div class="sub-label">Perhitungan tarif progresif bertingkat sesuai jenis kendaraan</div>
+                                </div>
+                            </label>
+                            <span class="rider-rate-tag" id="tagTjh">Progresif</span>
+                        </div>
+                        <div class="rider-details">
+                            <label for="upTjh">Limit Uang Pertanggungan TJH Pihak Ketiga</label>
+                            <div class="input-group">
+                                <span class="input-prefix">Rp</span>
+                                <input type="text" id="upTjh" class="has-prefix" value="25.000.000" oninput="handleCurrencyInput(this); calculateAll();">
+                            </div>
+                            <div id="tjhBreakdown" class="tier-breakdown"></div>
+                            <div id="tjhWarning" class="alert-warning" style="display:none;">
+                                ⚠️ Limit UP &gt; Rp 100.000.000: <strong>Ditentukan oleh Underwriting Kantor Pusat</strong>.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 6. Kecelakaan Diri (PA Pengemudi & Penumpang) -->
+                    <div class="rider-item" id="boxPa">
+                        <div class="rider-header">
+                            <label class="checkbox-wrapper">
+                                <input type="checkbox" id="chkPa" onchange="toggleRider('boxPa', this.checked); calculateAll();">
+                                <div>
+                                    <div class="rider-title">6. Kecelakaan Diri (Personal Accident)</div>
+                                    <div class="sub-label">Pengemudi (0,5%) &amp; Penumpang (0,1% x jumlah kursi)</div>
+                                </div>
+                            </label>
+                            <span class="rider-rate-tag">0,5% &amp; 0,1%</span>
+                        </div>
+                        <div class="rider-details">
+                            <div class="form-grid">
+                                <div>
+                                    <label for="upPaDriver">UP Kecelakaan Diri Pengemudi (0,5%)</label>
+                                    <div class="input-group">
+                                        <span class="input-prefix">Rp</span>
+                                        <input type="text" id="upPaDriver" class="has-prefix" value="10.000.000" oninput="handleCurrencyInput(this); calculateAll();">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label for="upPaPass">UP Kecelakaan Diri Penumpang (0,1%)</label>
+                                    <div class="input-group">
+                                        <span class="input-prefix">Rp</span>
+                                        <input type="text" id="upPaPass" class="has-prefix" value="10.000.000" oninput="handleCurrencyInput(this); calculateAll();">
+                                    </div>
+                                </div>
+                            </div>
+                            <div style="margin-top:10px;">
+                                <label for="seatCount">Jumlah Tempat Duduk Penumpang (Tidak termasuk pengemudi)</label>
+                                <input type="number" id="seatCount" value="4" min="0" max="60" oninput="calculateAll()">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 7. TJH Terhadap Penumpang (Progressive) -->
+                    <div class="rider-item" id="boxTjhPass" style="margin-bottom:0;">
+                        <div class="rider-header">
+                            <label class="checkbox-wrapper">
+                                <input type="checkbox" id="chkTjhPass" onchange="toggleRider('boxTjhPass', this.checked); calculateAll();">
+                                <div>
+                                    <div class="rider-title">7. Tanggung Jawab Hukum Terhadap Penumpang</div>
+                                    <div class="sub-label">Perhitungan tarif progresif (0,5% / 0,25% / 0,125%)</div>
+                                </div>
+                            </label>
+                            <span class="rider-rate-tag">Progresif</span>
+                        </div>
+                        <div class="rider-details">
+                            <label for="upTjhPass">Limit UP TJH Terhadap Penumpang</label>
+                            <div class="input-group">
+                                <span class="input-prefix">Rp</span>
+                                <input type="text" id="upTjhPass" class="has-prefix" value="25.000.000" oninput="handleCurrencyInput(this); calculateAll();">
+                            </div>
+                            <div id="tjhPassBreakdown" class="tier-breakdown"></div>
+                            <div id="tjhPassWarning" class="alert-warning" style="display:none;">
+                                ⚠️ Limit UP &gt; Rp 100.000.000: <strong>Ditentukan oleh Underwriting Kantor Pusat</strong>.
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- LANGKAH 2B: KOMPONEN PAKET SIMAS MOBIL EXCLUSIVE -->
+            <section class="card" id="exclusiveRidersSection" style="display:none;">
+                <div class="card-header">
+                    <h2><span class="step-badge">2</span> Komponen Manfaat Paket Simas Mobil Exclusive</h2>
+                </div>
+                <div class="card-body">
+                    <p style="font-size:0.83rem; color:var(--text-muted); margin-bottom:14px;">
+                        Komponen di bawah ini merupakan bagian dari paket Simas Mobil Exclusive (tercentang otomatis sesuai ilustrasi resmi RIPLAY Juli 2026, dan dapat Anda sesuaikan bila perlu):
+                    </p>
+
+                    <!-- 1. Kecelakaan Diri Penumpang -->
+                    <div class="rider-item active" id="boxExPaPass">
+                        <div class="rider-header">
+                            <label class="checkbox-wrapper">
+                                <input type="checkbox" id="chkExPaPass" checked onchange="toggleRider('boxExPaPass', this.checked); calculateAll();">
+                                <div>
+                                    <div class="rider-title">1. Kecelakaan Diri Penumpang (Maksimal 4 Penumpang)</div>
+                                    <div class="sub-label">Limit Rp 20.000.000 / orang &bull; Premi Rp 20.000 / orang</div>
+                                </div>
+                            </label>
+                            <span class="rider-rate-tag" id="tagExPaPass">Rp 80.000</span>
+                        </div>
+                        <div class="rider-details" style="display:block;">
+                            <label for="exSeatCount">Jumlah Penumpang (0 s/d 4 orang)</label>
+                            <input type="number" id="exSeatCount" value="4" min="0" max="4" oninput="if(this.value>4)this.value=4; if(this.value<0)this.value=0; calculateAll();">
+                        </div>
+                    </div>
+
+                    <!-- 2. Kecelakaan Diri Pengemudi -->
+                    <div class="rider-item active" id="boxExPaDriver">
+                        <div class="rider-header">
+                            <label class="checkbox-wrapper">
+                                <input type="checkbox" id="chkExPaDriver" checked onchange="toggleRider('boxExPaDriver', this.checked); calculateAll();">
+                                <div>
+                                    <div class="rider-title">2. Kecelakaan Diri Pengemudi (Sebagai Profesi)</div>
+                                    <div class="sub-label">Limit Pertanggungan Rp 20.000.000</div>
+                                </div>
+                            </label>
+                            <span class="rider-rate-tag">Rp 100.000</span>
+                        </div>
+                    </div>
+
+                    <!-- 3. Tanggung Jawab Hukum Terhadap Pihak Ketiga -->
+                    <div class="rider-item active" id="boxExTpl">
+                        <div class="rider-header">
+                            <label class="checkbox-wrapper">
+                                <input type="checkbox" id="chkExTpl" checked onchange="toggleRider('boxExTpl', this.checked); calculateAll();">
+                                <div>
+                                    <div class="rider-title">3. Tanggung Jawab Hukum Terhadap Pihak Ketiga (TPL)</div>
+                                    <div class="sub-label">Limit Pertanggungan hingga Rp 25.000.000</div>
+                                </div>
+                            </label>
+                            <span class="rider-rate-tag">Rp 250.000</span>
+                        </div>
+                    </div>
+
+                    <!-- 4. Santunan Jika Terjadi Klaim CTL / Stolen -->
+                    <div class="rider-item active" id="boxExCtl">
+                        <div class="rider-header">
+                            <label class="checkbox-wrapper">
+                                <input type="checkbox" id="chkExCtl" checked onchange="toggleRider('boxExCtl', this.checked); calculateAll();">
+                                <div>
+                                    <div class="rider-title">4. Santunan Jika Terjadi Klaim Total Loss (CTL / Stolen)</div>
+                                    <div class="sub-label">Manfaat santunan tunai Rp 20.000.000</div>
+                                </div>
+                            </label>
+                            <span class="rider-rate-tag">Rp 40.000</span>
+                        </div>
+                    </div>
+
+                    <!-- 5. Santunan Meninggal Dunia Akibat Kecelakaan -->
+                    <div class="rider-item active" id="boxExPaDeath">
+                        <div class="rider-header">
+                            <label class="checkbox-wrapper">
+                                <input type="checkbox" id="chkExPaDeath" checked onchange="toggleRider('boxExPaDeath', this.checked); calculateAll();">
+                                <div>
+                                    <div class="rider-title">5. Santunan Meninggal Dunia Akibat Kecelakaan</div>
+                                    <div class="sub-label">Manfaat santunan Rp 15.000.000 (untuk 1 orang Tertanggung di polis)</div>
+                                </div>
+                            </label>
+                            <span class="rider-rate-tag">Rp 30.000</span>
+                        </div>
+                    </div>
+
+                    <!-- 6. Emergency Road Assistance (ERA) -->
+                    <div class="rider-item active" id="boxExEra" style="margin-bottom:0;">
+                        <div class="rider-header">
+                            <label class="checkbox-wrapper">
+                                <input type="checkbox" id="chkExEra" checked onchange="toggleRider('boxExEra', this.checked); calculateAll();">
+                                <div>
+                                    <div class="rider-title">6. Emergency Road Assistance (ERA) 24 Jam</div>
+                                    <div class="sub-label">Derek 50 km, jumper aki, buka pintu mobil, ganti ban serep, BBM darurat 5L, cek di tempat</div>
+                                </div>
+                            </label>
+                            <span class="rider-rate-tag">Rp 200.000</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- LANGKAH 3: BIAYA TAMBAHAN & DISKON (OPSIONAL) -->
+            <section class="card no-print">
+                <div class="card-header">
+                    <h2><span class="step-badge">3</span> Biaya Administrasi &amp; Penyesuaian (Opsional)</h2>
+                </div>
+                <div class="card-body">
+                    <div class="form-grid">
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label for="adminFee">Biaya Polis &amp; Materai</label>
+                            <div class="input-group">
+                                <span class="input-prefix">Rp</span>
+                                <input type="text" id="adminFee" class="has-prefix" value="0" oninput="handleCurrencyInput(this); calculateAll();">
+                            </div>
+                        </div>
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label for="discountPercent">Diskon / Cashback (%)</label>
+                            <div class="input-group">
+                                <input type="number" id="discountPercent" class="has-suffix" value="0" min="0" max="100" step="0.5" oninput="calculateAll()">
+                                <span class="input-suffix">%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TABEL REFERENSI TARIF -->
+            <section class="card no-print">
+                <div class="card-header">
+                    <h2>📊 Tabel Referensi Rate Dasar (<span id="refTableTitle">Comprehensive</span>)</h2>
+                </div>
+                <div class="card-body">
+                    <p style="font-size:0.82rem; color:#64748b; margin-bottom:8px;">
+                        Baris yang disorot merah adalah kategori yang aktif berdasarkan pilihan Anda saat ini.
+                    </p>
+                    <div class="ref-table-wrapper">
+                        <table class="ref-table" id="refRateTable">
+                            <thead id="refRateTableHead">
+                                <!-- Diisi otomatis oleh JavaScript -->
+                            </thead>
+                            <tbody id="refRateTableBody">
+                                <!-- Diisi otomatis oleh JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- KOLOM KANAN: RINGKASAN PERHITUNGAN -->
+        <div class="right-column">
+            <div class="summary-sticky">
+                <section class="card">
+                    <div class="card-header" style="background-color: var(--secondary); color: white;">
+                        <h2 style="color: white;">🧾 Rincian Perhitungan Premi</h2>
+                    </div>
+                    <div class="card-body">
+                        <!-- Info Header Tertanggung jika diisi -->
+                        <div id="summaryClientInfo" style="display:none; background:#f8fafc; padding:10px 12px; border-radius:6px; margin-bottom:12px; font-size:0.85rem; border:1px solid var(--border-light);">
+                            <div id="sumClientName" style="font-weight:700; color:var(--secondary);"></div>
+                            <div id="sumClientCar" style="color:var(--text-muted);"></div>
+                        </div>
+
+                        <div class="summary-row">
+                            <div class="label">
+                                <strong>Jenis Pertanggungan</strong>
+                                <span id="sumCovDesc">Comprehensive - Wilayah 2</span>
+                            </div>
+                            <div class="value" id="sumKatBadge">Kategori 3</div>
+                        </div>
+
+                        <div class="summary-row">
+                            <div class="label">
+                                <strong>Uang Pertanggungan (UP)</strong>
+                            </div>
+                            <div class="value" id="sumUp">Rp 250.000.000</div>
+                        </div>
+
+                        <div class="summary-row">
+                            <div class="label">
+                                <strong id="sumBaseTitle">Premi Pokok / Dasar</strong>
+                                <span id="sumBaseRate">Rate: 2,08%</span>
+                            </div>
+                            <div class="value" id="sumBasePremi">Rp 5.200.000</div>
+                        </div>
+
+                        <!-- Container Rincian Perluasan -->
+                        <div id="summaryRidersList"></div>
+
+                        <div class="summary-divider"></div>
+
+                        <div class="summary-row">
+                            <div class="label"><strong>Subtotal Premi</strong></div>
+                            <div class="value" id="sumSubtotal">Rp 5.200.000</div>
+                        </div>
+
+                        <div class="summary-row" id="rowDiscount" style="display:none; color:var(--success);">
+                            <div class="label" style="color:var(--success);"><strong style="color:var(--success);">Diskon (<span id="sumDiscPct">0</span>%)</strong></div>
+                            <div class="value" style="color:var(--success);" id="sumDiscVal">- Rp 0</div>
+                        </div>
+
+                        <div class="summary-row" id="rowAdminFee" style="display:none;">
+                            <div class="label"><strong>Biaya Polis &amp; Materai</strong></div>
+                            <div class="value" id="sumAdminVal">Rp 0</div>
+                        </div>
+
+                        <div class="total-box">
+                            <div class="total-label">Total Premi yang Dibayarkan</div>
+                            <div class="total-amount" id="sumGrandTotal">Rp 5.200.000</div>
+                            <div id="underwritingNoticeSummary" style="display:none; font-size:0.78rem; color:#b45309; margin-top:6px; font-weight:600;">
+                                *Catatan: Limit TJH &gt; 100 Juta memerlukan persetujuan Underwriting Kantor Pusat.
+                            </div>
+                        </div>
+
+                        <!-- Box Keunggulan & Risiko Sendiri Khusus Simas Mobil Exclusive -->
+                        <div id="exclusiveSummaryBenefits" style="display:none; margin-top:16px; border-top:1px solid var(--border-light); padding-top:14px;">
+                            <div style="font-size:0.85rem; font-weight:700; color:var(--secondary); margin-bottom:8px;">
+                                ✨ Keunggulan &amp; Jaminan Termasuk:
+                            </div>
+                            <ul class="benefit-list" style="margin-bottom:12px;">
+                                <li><span class="benefit-check">✓</span><span><strong>Comprehensive++:</strong> Sudah termasuk Huru-hara, Terorisme/Sabotase, Banjir/Angin Topan, Gempa Bumi &amp; Tsunami.</span></li>
+                                <li><span class="benefit-check">✓</span><span>Perlengkapan Non-Standar s/d maks. 25% dari UP.</span></li>
+                                <li><span class="benefit-check">✓</span><span>Bengkel Authorized, Pick Up &amp; Delivery (Jakarta), &amp; Bebas Derek Kecelakaan (Jabodetabek).</span></li>
+                                <li><span class="benefit-check">✓</span><span>Biaya Ambulance maks. Rp 500.000/kejadian &amp; Transportasi Rp 200.000/hari.</span></li>
+                                <li><span class="benefit-check">✓</span><span>Sister Car Clause, Agreed Value Clause (maks. 6 bln), &amp; Simas Card.</span></li>
+                                <li><span class="benefit-check">✓</span><span>Santunan CTL/Stolen Rp 20 Juta &amp; Meninggal Dunia Kecelakaan Rp 15 Juta.</span></li>
+                            </ul>
+
+                            <div style="background:#fffbeb; border:1px solid #fde68a; border-radius:6px; padding:10px 12px; font-size:0.8rem; color:#92400e;">
+                                <strong>Risiko Sendiri (Own Risk):</strong><br>
+                                &bull; Kerusakan sebagian / total: <strong>Rp 300.000</strong> / kejadian.<br>
+                                &bull; Huru-hara, Terorisme, Banjir, Gempa: <strong>10% dari klaim</strong>, min. <strong>Rp 500.000</strong> / kejadian.
+                            </div>
+                        </div>
+
+                        <div class="action-stack">
+                            <button type="button" class="btn btn-success" onclick="copyToWhatsApp()">
+                                📋 Salin Penawaran (Format WhatsApp)
+                            </button>
+                            <button type="button" class="btn btn-outline" onclick="window.print()">
+                                🖨️ Cetak / Simpan PDF
+                            </button>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <!-- TOAST MESSAGE -->
+    <div id="toast">Teks berhasil disalin ke clipboard!</div>
+
+    <!-- ==========================================================================
+         JAVASCRIPT LOGIC & TABEL RATE OJK / SINARMAS
+         ========================================================================== -->
+    <script>
+        let currentProductMode = 'REGULER'; // 'REGULER' atau 'EXCLUSIVE'
+
+        // 1. DATA MASTER TARIF PREMI (PERSIS SESUAI DOKUMEN OJK & RIPLAY SINARMAS JULI 2026)
+        const RATE_DATA = {
+            COMPREHENSIVE: [
+                { id: 1, name: "Kategori 1", desc: "Non Bus/Truk: 0 s/d 125 juta", W1: [3.82, 4.20], W2: [3.26, 3.59], W3: [2.53, 2.78] },
+                { id: 2, name: "Kategori 2", desc: "Non Bus/Truk: >125 jt s/d 200 jt", W1: [2.67, 2.94], W2: [2.47, 2.72], W3: [2.69, 2.96] },
+                { id: 3, name: "Kategori 3", desc: "Non Bus/Truk: >200 jt s/d 400 jt", W1: [2.18, 2.40], W2: [2.08, 2.29], W3: [1.79, 1.97] },
+                { id: 4, name: "Kategori 4", desc: "Non Bus/Truk: >400 jt s/d 800 jt", W1: [1.20, 1.32], W2: [1.20, 1.32], W3: [1.14, 1.25] },
+                { id: 5, name: "Kategori 5", desc: "Non Bus/Truk: >800 juta", W1: [1.05, 1.16], W2: [1.05, 1.16], W3: [1.05, 1.16] },
+                { id: 6, name: "Kategori 6", desc: "Truk & Pick-Up (Semua UP)", W1: [2.42, 2.67], W2: [2.39, 2.63], W3: [2.23, 2.46] },
+                { id: 7, name: "Kategori 7", desc: "Bus (Semua UP)", W1: [1.04, 1.14], W2: [1.04, 1.14], W3: [0.88, 0.97] },
+                { id: 8, name: "Kategori 8", desc: "Roda 2 / Motor (Semua UP)", W1: [3.18, 3.50], W2: [3.18, 3.50], W3: [3.18, 3.50] }
+            ],
+            TLO: [
+                { id: 1, name: "Kategori 1", desc: "Non Bus/Truk: 0 s/d 125 juta", W1: [0.47, 0.56], W2: [0.65, 0.78], W3: [0.51, 0.56] },
+                { id: 2, name: "Kategori 2", desc: "Non Bus/Truk: >125 jt s/d 200 jt", W1: [0.63, 0.69], W2: [0.44, 0.53], W3: [0.44, 0.48] },
+                { id: 3, name: "Kategori 3", desc: "Non Bus/Truk: >200 jt s/d 400 jt", W1: [0.41, 0.46], W2: [0.38, 0.42], W3: [0.29, 0.35] },
+                { id: 4, name: "Kategori 4", desc: "Non Bus/Truk: >400 jt s/d 800 jt", W1: [0.25, 0.30], W2: [0.25, 0.30], W3: [0.23, 0.27] },
+                { id: 5, name: "Kategori 5", desc: "Non Bus/Truk: >800 juta", W1: [0.20, 0.24], W2: [0.20, 0.24], W3: [0.20, 0.24] },
+                { id: 6, name: "Kategori 6", desc: "Truk & Pick-Up (Semua UP)", W1: [0.88, 1.07], W2: [1.68, 2.02], W3: [0.81, 0.98] },
+                { id: 7, name: "Kategori 7", desc: "Bus (Semua UP)", W1: [0.23, 0.29], W2: [0.23, 0.29], W3: [0.18, 0.22] },
+                { id: 8, name: "Kategori 8", desc: "Roda 2 / Motor (Semua UP)", W1: [1.76, 2.11], W2: [1.80, 2.16], W3: [0.67, 0.80] }
+            ],
+            // Tabel Tarif Simas Mobil Exclusive (Comprehensive++ per RIPLAY Juli 2026)
+            EXCLUSIVE: [
+                { id: 1, name: "Kategori 1", desc: "TSI Rp 0 s/d 125 juta", W1: 3.68, W2: 4.24, W3: 2.90 },
+                { id: 2, name: "Kategori 2", desc: "TSI > Rp 125 s/d 200 juta", W1: 3.06, W2: 2.89, W3: 3.09 },
+                { id: 3, name: "Kategori 3", desc: "TSI > Rp 200 s/d 400 juta", W1: 2.50, W2: 2.16, W3: 2.60 },
+                { id: 4, name: "Kategori 4", desc: "TSI > Rp 400 s/d 800 juta", W1: 1.51, W2: 1.62, W3: 1.62 },
+                { id: 5, name: "Kategori 5", desc: "TSI > Rp 800 juta s/d 3 Miliar", W1: 1.47, W2: 1.42, W3: 1.47 }
+            ]
+        };
+
+        const RIDER_RATES = {
+            BANJIR: {
+                COMPREHENSIVE: { W1: [0.075, 0.10], W2: [0.10, 0.125], W3: [0.075, 0.10] },
+                TLO:           { W1: [0.05, 0.075], W2: [0.075, 0.10], W3: [0.05, 0.075] }
+            },
+            GEMPA: {
+                COMPREHENSIVE: { W1: [0.12, 0.135], W2: [0.10, 0.125], W3: [0.075, 0.135] },
+                TLO:           { W1: [0.085, 0.11], W2: [0.075, 0.10], W3: [0.05, 0.075] }
+            },
+            SRCC: { COMPREHENSIVE: 0.05, TLO: 0.035 },
+            TEROR: { COMPREHENSIVE: 0.05, TLO: 0.035 }
+        };
+
+        // 2. HELPER FORMATTER & PARSER RUPIAH
+        function parseCurrency(str) {
+            if (!str) return 0;
+            const cleaned = str.toString().replace(/[^0-9]/g, '');
+            return parseInt(cleaned, 10) || 0;
+        }
+
+        function formatRupiah(num) {
+            const rounded = Math.round(num);
+            return 'Rp ' + rounded.toLocaleString('id-ID');
+        }
+
+        function formatTerbilangSingkat(num) {
+            if (num <= 0) return 'Rp 0';
+            if (num >= 1000000000) {
+                const m = (num / 1000000000).toLocaleString('id-ID', { maximumFractionDigits: 2 });
+                return `Rp ${m} Miliar`;
+            }
+            if (num >= 1000000) {
+                const jt = (num / 1000000).toLocaleString('id-ID', { maximumFractionDigits: 2 });
+                return `Rp ${jt} Juta`;
+            }
+            if (num >= 1000) {
+                const rb = (num / 1000).toLocaleString('id-ID', { maximumFractionDigits: 2 });
+                return `Rp ${rb} Ribu`;
+            }
+            return formatRupiah(num);
+        }
+
+        function formatPercent(num) {
+            return num.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 4 }) + '%';
+        }
+
+        function handleCurrencyInput(el) {
+            const val = parseCurrency(el.value);
+            el.value = val > 0 ? val.toLocaleString('id-ID') : '0';
+        }
+
+        // 3. UI TOGGLES & PRODUCT MODE SWITCHER
+        function switchProductMode(mode) {
+            currentProductMode = mode;
+            const isEx = (mode === 'EXCLUSIVE');
+
+            document.getElementById('tabReguler').classList.toggle('active', !isEx);
+            document.getElementById('tabExclusive').classList.toggle('active', isEx);
+
+            // Toggle visibility elemen form
+            document.getElementById('exclusiveProductInfo').style.display = isEx ? 'block' : 'none';
+            document.getElementById('regulerCoverageGroup').style.display = isEx ? 'none' : 'block';
+            document.getElementById('regulerVehicleTypeGroup').style.display = isEx ? 'none' : 'block';
+            document.getElementById('exclusiveUsageGroup').style.display = isEx ? 'block' : 'none';
+            document.getElementById('regulerRateModeGroup').style.display = isEx ? 'none' : 'block';
+            document.getElementById('exclusiveLoadingGroup').style.display = isEx ? 'block' : 'none';
+
+            // Toggle section perluasan jaminan
+            document.getElementById('regulerRidersSection').style.display = isEx ? 'none' : 'block';
+            document.getElementById('exclusiveRidersSection').style.display = isEx ? 'block' : 'none';
+
+            // Toggle ringkasan keunggulan di panel kanan
+            document.getElementById('exclusiveSummaryBenefits').style.display = isEx ? 'block' : 'none';
+
+            calculateAll();
+        }
+
+        function toggleRider(boxId, isChecked) {
+            const box = document.getElementById(boxId);
+            if (isChecked) {
+                box.classList.add('active');
+            } else {
+                box.classList.remove('active');
+            }
+        }
+
+        function toggleCustomRate() {
+            const isCustom = document.getElementById('rateCustom').checked;
+            const box = document.getElementById('customRateBox');
+            box.style.display = isCustom ? 'block' : 'none';
+        }
+
+        // 4. LOGIKA PERHITUNGAN PROGRESIF (TJH & TJH PENUMPANG)
+        function calculateProgressiveTJH(up, isCommercial) {
+            // Kendaraan Penumpang & Motor: 1% (0-25jt), 0.5% (>25-50jt), 0.25% (>50-100jt)
+            // Kendaraan Niaga, Truk & Bus: 1.5% (0-25jt), 0.75% (>25-50jt), 0.375% (>50-100jt)
+            const r1 = isCommercial ? 0.015 : 0.01;
+            const r2 = isCommercial ? 0.0075 : 0.005;
+            const r3 = isCommercial ? 0.00375 : 0.0025;
+
+            let premi = 0;
+            let details = [];
+            let exceeds100M = up > 100000000;
+            const effectiveUp = Math.min(up, 100000000);
+
+            if (effectiveUp > 0) {
+                const tier1 = Math.min(effectiveUp, 25000000);
+                const p1 = tier1 * r1;
+                premi += p1;
+                details.push(`Tier 1 (0 - 25 jt): ${formatRupiah(tier1)} × ${(r1*100).toLocaleString('id-ID')}% = ${formatRupiah(p1)}`);
+            }
+            if (effectiveUp > 25000000) {
+                const tier2 = Math.min(effectiveUp - 25000000, 25000000);
+                const p2 = tier2 * r2;
+                premi += p2;
+                details.push(`Tier 2 (>25 - 50 jt): ${formatRupiah(tier2)} × ${(r2*100).toLocaleString('id-ID')}% = ${formatRupiah(p2)}`);
+            }
+            if (effectiveUp > 50000000) {
+                const tier3 = effectiveUp - 50000000;
+                const p3 = tier3 * r3;
+                premi += p3;
+                details.push(`Tier 3 (>50 - 100 jt): ${formatRupiah(tier3)} × ${(r3*100).toLocaleString('id-ID')}% = ${formatRupiah(p3)}`);
+            }
+
+            return { premi, details, exceeds100M };
+        }
+
+        function calculateProgressiveTJHPassenger(up) {
+            // Tier 1: 0-25jt (0.5%), Tier 2: >25-50jt (0.25%), Tier 3: >50-100jt (0.125%)
+            const r1 = 0.005;
+            const r2 = 0.0025;
+            const r3 = 0.00125;
+
+            let premi = 0;
+            let details = [];
+            let exceeds100M = up > 100000000;
+            const effectiveUp = Math.min(up, 100000000);
+
+            if (effectiveUp > 0) {
+                const tier1 = Math.min(effectiveUp, 25000000);
+                const p1 = tier1 * r1;
+                premi += p1;
+                details.push(`Tier 1 (0 - 25 jt): ${formatRupiah(tier1)} × 0,5% = ${formatRupiah(p1)}`);
+            }
+            if (effectiveUp > 25000000) {
+                const tier2 = Math.min(effectiveUp - 25000000, 25000000);
+                const p2 = tier2 * r2;
+                premi += p2;
+                details.push(`Tier 2 (>25 - 50 jt): ${formatRupiah(tier2)} × 0,25% = ${formatRupiah(p2)}`);
+            }
+            if (effectiveUp > 50000000) {
+                const tier3 = effectiveUp - 50000000;
+                const p3 = tier3 * r3;
+                premi += p3;
+                details.push(`Tier 3 (>50 - 100 jt): ${formatRupiah(tier3)} × 0,125% = ${formatRupiah(p3)}`);
+            }
+
+            return { premi, details, exceeds100M };
+        }
+
+        // 5. KALKULASI UTAMA
+        let lastCalculationSummaryText = "";
+
+        function calculateAll() {
+            const up = parseCurrency(document.getElementById('hargaPertanggungan').value);
+            document.getElementById('upTerbilangHint').textContent = 'Terbilang: ' + formatTerbilangSingkat(up);
+
+            if (currentProductMode === 'EXCLUSIVE') {
+                calculateExclusive();
+            } else {
+                calculateReguler();
+            }
+        }
+
+        function calculateExclusive() {
+            const region = document.getElementById('region').value;
+            const up = parseCurrency(document.getElementById('hargaPertanggungan').value);
+            const usage = document.getElementById('exclusiveUsage').value;
+
+            // Validasi limit TSI maksimal 3 Miliar sesuai RIPLAY
+            const tsiWarningEl = document.getElementById('exclusiveTsiWarning');
+            if (up > 3000000000) {
+                tsiWarningEl.style.display = 'block';
+                tsiWarningEl.innerHTML = '⚠️ <strong>Perhatian:</strong> Nilai Pertanggungan (TSI) melebihi batas maksimal produk Simas Mobil Exclusive (<strong>Rp 3.000.000.000</strong>).';
+            } else {
+                tsiWarningEl.style.display = 'none';
+            }
+
+            // Tentukan Kategori TSI (1 s/d 5)
+            let katId = 1;
+            if (up <= 125000000) katId = 1;
+            else if (up <= 200000000) katId = 2;
+            else if (up <= 400000000) katId = 3;
+            else if (up <= 800000000) katId = 4;
+            else katId = 5;
+
+            const activeKat = RATE_DATA.EXCLUSIVE.find(r => r.id === katId);
+            const baseCompPlusRate = activeKat[region];
+
+            // Loading Usia & Loading Mazda
+            let exAge = parseInt(document.getElementById('exclusiveVehicleAge').value, 10) || 0;
+            if (exAge < 0) exAge = 0;
+
+            const ageMaxWarningEl = document.getElementById('exclusiveAgeMaxWarning');
+            const ageInfoBadgeEl = document.getElementById('exclusiveAgeInfoBadge');
+            let ageLoading = 0;
+
+            if (exAge > 10) {
+                ageLoading = 0.50;
+                ageMaxWarningEl.style.display = 'block';
+                ageMaxWarningEl.innerHTML = `⚠️ <strong>Perhatian:</strong> Usia kendaraan <strong>${exAge} tahun</strong> melebihi batas maksimal produk <strong>Simas Mobil Exclusive</strong> (maksimal 10 tahun).`;
+                ageInfoBadgeEl.innerHTML = `
+                    <strong style="color:var(--primary-dark);">Loading Usia (${exAge} Thn): +0,50% (Melebihi Batas)</strong><br>
+                    <span style="color:var(--warning-text);">Maksimal usia kendaraan adalah 10 tahun</span>
+                `;
+            } else if (exAge > 5) {
+                ageLoading = 0.50;
+                ageMaxWarningEl.style.display = 'none';
+                ageInfoBadgeEl.innerHTML = `
+                    <strong style="color:var(--primary-dark);">Loading Usia (${exAge} Thn): +0,50% Flat</strong><br>
+                    <span>Usia &gt; 5 s/d 10 tahun dikenakan penambahan flat 0,50%</span>
+                `;
+            } else {
+                ageLoading = 0;
+                ageMaxWarningEl.style.display = 'none';
+                ageInfoBadgeEl.innerHTML = `
+                    <strong>Loading Usia (${exAge} Thn): +0,00%</strong><br>
+                    <span style="color:var(--text-muted);">Usia 0–5 tahun tidak dikenakan loading</span>
+                `;
+            }
+
+            const isMazda = document.getElementById('chkMazda').checked;
+            const mazdaLoading = isMazda ? 0.50 : 0;
+            const totalRate = baseCompPlusRate + ageLoading + mazdaLoading;
+            const basePremi = up * (totalRate / 100);
+
+            // Update Banner Kategori
+            document.getElementById('badgeKategori').textContent = activeKat.name;
+            document.getElementById('descKategori').textContent = activeKat.desc;
+            document.getElementById('labelRangeRate').textContent = 'Rate Comprehensive++:';
+            document.getElementById('displayRangeRate').textContent = formatPercent(totalRate);
+
+            // Hitung Komponen Paket Simas Mobil Exclusive
+            let ridersSummary = [];
+            let totalRidersPremi = 0;
+
+            if (document.getElementById('chkExPaPass').checked) {
+                const exSeats = parseInt(document.getElementById('exSeatCount').value, 10) || 0;
+                const exPaPassPremi = exSeats * 20000;
+                document.getElementById('tagExPaPass').textContent = formatRupiah(exPaPassPremi);
+                totalRidersPremi += exPaPassPremi;
+                if (exPaPassPremi > 0) {
+                    ridersSummary.push({
+                        title: `Kecelakaan Diri Penumpang (${exSeats} Orang)`,
+                        desc: `Limit Rp 20 Juta/org (Rp 20.000 × ${exSeats})`,
+                        premi: exPaPassPremi
+                    });
+                }
+            } else {
+                document.getElementById('tagExPaPass').textContent = 'Rp 0';
+            }
+
+            if (document.getElementById('chkExPaDriver').checked) {
+                totalRidersPremi += 100000;
+                ridersSummary.push({
+                    title: "Kecelakaan Diri Pengemudi",
+                    desc: "Limit Pertanggungan Rp 20.000.000",
+                    premi: 100000
+                });
+            }
+
+            if (document.getElementById('chkExTpl').checked) {
+                totalRidersPremi += 250000;
+                ridersSummary.push({
+                    title: "Tanggung Jawab Hukum Pihak Ketiga (TPL)",
+                    desc: "Limit Pertanggungan hingga Rp 25.000.000",
+                    premi: 250000
+                });
+            }
+
+            if (document.getElementById('chkExCtl').checked) {
+                totalRidersPremi += 40000;
+                ridersSummary.push({
+                    title: "Santunan Klaim Total Loss (CTL / Stolen)",
+                    desc: "Manfaat santunan tunai Rp 20.000.000",
+                    premi: 40000
+                });
+            }
+
+            if (document.getElementById('chkExPaDeath').checked) {
+                totalRidersPremi += 30000;
+                ridersSummary.push({
+                    title: "Santunan Meninggal Dunia Akibat Kecelakaan",
+                    desc: "Manfaat santunan Rp 15.000.000",
+                    premi: 30000
+                });
+            }
+
+            if (document.getElementById('chkExEra').checked) {
+                totalRidersPremi += 200000;
+                ridersSummary.push({
+                    title: "Emergency Road Assistance (ERA) 24 Jam",
+                    desc: "Layanan darurat derek, aki, ban, kunci, BBM 5L",
+                    premi: 200000
+                });
+            }
+
+            // Subtotal, Diskon, Biaya Admin, Grand Total
+            const subtotal = basePremi + totalRidersPremi;
+            const discountPct = parseFloat(document.getElementById('discountPercent').value) || 0;
+            const discountAmount = subtotal * (discountPct / 100);
+            const adminFee = parseCurrency(document.getElementById('adminFee').value);
+            const grandTotal = Math.max(0, subtotal - discountAmount + adminFee);
+
+            // Render Ringkasan di Panel Kanan
+            updateClientHeaderSummary();
+            const regionLabel = region === 'W1' ? 'Wilayah 1' : (region === 'W2' ? 'Wilayah 2' : 'Wilayah 3');
+            const usageLabel = usage === 'PRIBADI' ? 'Pribadi' : 'Dinas';
+            const exAgeLabel = exAge > 0 ? ` • Usia ${exAge} Thn` : '';
+            document.getElementById('sumCovDesc').textContent = `Simas Mobil Exclusive (${usageLabel}) • ${regionLabel}${exAgeLabel}`;
+            document.getElementById('sumKatBadge').textContent = activeKat.name;
+            document.getElementById('sumUp').textContent = formatRupiah(up);
+            document.getElementById('sumBaseTitle').textContent = 'Premi Comprehensive++';
+
+            let rateBreakdownText = `Base: ${formatPercent(baseCompPlusRate)}`;
+            if (ageLoading > 0) rateBreakdownText += ` + Usia: ${formatPercent(ageLoading)}`;
+            if (mazdaLoading > 0) rateBreakdownText += ` + Mazda: ${formatPercent(mazdaLoading)}`;
+            if (ageLoading > 0 || mazdaLoading > 0) rateBreakdownText += ` = ${formatPercent(totalRate)}`;
+            document.getElementById('sumBaseRate').textContent = rateBreakdownText;
+            document.getElementById('sumBasePremi').textContent = formatRupiah(basePremi);
+
+            renderSummaryTotals(ridersSummary, subtotal, discountPct, discountAmount, adminFee, grandTotal, false);
+            renderReferenceTableExclusive(katId);
+
+            // Simpan Format Teks WhatsApp Khusus Exclusive
+            buildWhatsAppTextExclusive({
+                clientName: document.getElementById('namaTertanggung').value.trim(),
+                clientCar: document.getElementById('merkKendaraan').value.trim(),
+                usageLabel, regionLabel, katName: activeKat.name, exAge,
+                up, baseCompPlusRate, ageLoading, mazdaLoading, totalRate, basePremi,
+                ridersSummary, subtotal, discountPct, discountAmount, adminFee, grandTotal
+            });
+        }
+
+        function calculateReguler() {
+            document.getElementById('exclusiveTsiWarning').style.display = 'none';
+            document.getElementById('labelRangeRate').textContent = 'Range Rate:';
+            document.getElementById('sumBaseTitle').textContent = 'Premi Pokok / Dasar';
+
+            const covType = document.querySelector('input[name="coverageType"]:checked').value;
+            const vehicleType = document.getElementById('vehicleType').value;
+            const region = document.getElementById('region').value;
+            const up = parseCurrency(document.getElementById('hargaPertanggungan').value);
+
+            // Tampilkan/sembunyikan box usia kendaraan (khusus Comprehensive Reguler)
+            const ageBox = document.getElementById('regulerAgeLoadingBox');
+            ageBox.style.display = (covType === 'COMPREHENSIVE') ? 'block' : 'none';
+
+            // Tentukan Kategori (1 s/d 8)
+            let katId = 1;
+            if (vehicleType === 'RODA_2') {
+                katId = 8;
+            } else if (vehicleType === 'BUS') {
+                katId = 7;
+            } else if (vehicleType === 'TRUK_PICKUP') {
+                katId = 6;
+            } else {
+                if (up <= 125000000) katId = 1;
+                else if (up <= 200000000) katId = 2;
+                else if (up <= 400000000) katId = 3;
+                else if (up <= 800000000) katId = 4;
+                else katId = 5;
+            }
+
+            const rateTable = RATE_DATA[covType];
+            const activeKat = rateTable.find(r => r.id === katId);
+            const [minRate, maxRate] = activeKat[region];
+
+            // Update Banner & Sub-label Batas Rate
+            document.getElementById('badgeKategori').textContent = activeKat.name;
+            document.getElementById('descKategori').textContent = activeKat.desc;
+            document.getElementById('displayRangeRate').textContent = `${formatPercent(minRate)} - ${formatPercent(maxRate)}`;
+            document.getElementById('subRateMin').textContent = formatPercent(minRate);
+            document.getElementById('subRateMax').textContent = formatPercent(maxRate);
+
+            // Tentukan Rate Dasar yang dipilih
+            const rateMode = document.querySelector('input[name="rateMode"]:checked').value;
+            let selectedBaseRate = minRate;
+            const customWarningEl = document.getElementById('customRateWarning');
+            customWarningEl.style.display = 'none';
+
+            if (rateMode === 'MAX') {
+                selectedBaseRate = maxRate;
+            } else if (rateMode === 'CUSTOM') {
+                const customInput = document.getElementById('customRateInput');
+                if (!customInput.value) {
+                    customInput.value = minRate;
+                }
+                let val = parseFloat(customInput.value) || minRate;
+                if (val < minRate || val > maxRate) {
+                    customWarningEl.style.display = 'block';
+                    customWarningEl.textContent = `⚠️ Rate di luar ketentuan OJK (${formatPercent(minRate)} s/d ${formatPercent(maxRate)}). Perhitungan tetap menggunakan angka input Anda.`;
+                }
+                selectedBaseRate = val;
+            }
+
+            // Perhitungan Loading Usia untuk Comprehensive Reguler (> 5 tahun: +5% per tahun dari rate dasar)
+            let vehicleAge = parseInt(document.getElementById('regulerVehicleAge').value, 10) || 0;
+            if (vehicleAge < 0) vehicleAge = 0;
+
+            let ageLoadingFactorPct = 0;
+            let ageLoadingAdditionRate = 0;
+            let finalBaseRate = selectedBaseRate;
+
+            if (covType === 'COMPREHENSIVE' && vehicleAge > 5) {
+                ageLoadingFactorPct = (vehicleAge - 5) * 5; // 6 thn = 5%, 7 thn = 10%, dst.
+                ageLoadingAdditionRate = selectedBaseRate * (ageLoadingFactorPct / 100);
+                finalBaseRate = selectedBaseRate + ageLoadingAdditionRate;
+
+                document.getElementById('regulerAgeInfoBadge').innerHTML = `
+                    <strong style="color:var(--primary-dark);">Loading Usia (${vehicleAge} Thn): +${ageLoadingFactorPct}% dari Rate</strong><br>
+                    <span>${formatPercent(selectedBaseRate)} + (${formatPercent(selectedBaseRate)} × ${ageLoadingFactorPct}%) = <strong>${formatPercent(finalBaseRate)}</strong></span>
+                `;
+            } else if (covType === 'COMPREHENSIVE') {
+                document.getElementById('regulerAgeInfoBadge').innerHTML = `
+                    <strong>Loading Usia (${vehicleAge} Thn): 0%</strong><br>
+                    <span style="color:var(--text-muted);">Usia &le; 5 tahun tidak dikenakan loading usia</span>
+                `;
+            }
+
+            const basePremi = up * (finalBaseRate / 100);
+
+            // Update Label Rate Perluasan Jaminan sesuai Coverage & Wilayah
+            const [bMin, bMax] = RIDER_RATES.BANJIR[covType][region];
+            document.getElementById('tagBanjir').textContent = `${formatPercent(bMin)} - ${formatPercent(bMax)}`;
+            document.getElementById('lblBanjirMin').textContent = formatPercent(bMin);
+            document.getElementById('lblBanjirMax').textContent = formatPercent(bMax);
+
+            const [gMin, gMax] = RIDER_RATES.GEMPA[covType][region];
+            document.getElementById('tagGempa').textContent = `${formatPercent(gMin)} - ${formatPercent(gMax)}`;
+            document.getElementById('lblGempaMin').textContent = formatPercent(gMin);
+            document.getElementById('lblGempaMax').textContent = formatPercent(gMax);
+
+            const srccRate = RIDER_RATES.SRCC[covType];
+            document.getElementById('tagSrcc').textContent = formatPercent(srccRate);
+
+            const terorRate = RIDER_RATES.TEROR[covType];
+            document.getElementById('tagTeror').textContent = formatPercent(terorRate);
+
+            const isCommercial = (vehicleType === 'TRUK_PICKUP' || vehicleType === 'BUS');
+            document.getElementById('tagTjh').textContent = isCommercial ? 'Niaga (1,5% / 0,75% / 0,375%)' : 'Penumpang (1% / 0,5% / 0,25%)';
+
+            // Hitung Perluasan Jaminan Reguler
+            let ridersSummary = [];
+            let totalRidersPremi = 0;
+            let hasUnderwritingWarning = false;
+
+            const chkBanjir = document.getElementById('chkBanjir').checked;
+            const chkGempa = document.getElementById('chkGempa').checked;
+            document.getElementById('ownRiskNote').style.display = (chkBanjir || chkGempa) ? 'block' : 'none';
+
+            if (chkBanjir) {
+                const bMode = document.querySelector('input[name="banjirMode"]:checked').value;
+                const bRate = (bMode === 'MAX') ? bMax : bMin;
+                const bPremi = up * (bRate / 100);
+                totalRidersPremi += bPremi;
+                ridersSummary.push({ title: "Banjir & Angin Topan", desc: `Rate ${formatPercent(bRate)}`, premi: bPremi });
+            }
+
+            if (chkGempa) {
+                const gMode = document.querySelector('input[name="gempaMode"]:checked').value;
+                const gRate = (gMode === 'MAX') ? gMax : gMin;
+                const gPremi = up * (gRate / 100);
+                totalRidersPremi += gPremi;
+                ridersSummary.push({ title: "Gempa Bumi & Tsunami", desc: `Rate ${formatPercent(gRate)}`, premi: gPremi });
+            }
+
+            if (document.getElementById('chkSrcc').checked) {
+                const sPremi = up * (srccRate / 100);
+                totalRidersPremi += sPremi;
+                ridersSummary.push({ title: "Huru-hara & SRCC", desc: `Rate ${formatPercent(srccRate)}`, premi: sPremi });
+            }
+
+            if (document.getElementById('chkTeror').checked) {
+                const tPremi = up * (terorRate / 100);
+                totalRidersPremi += tPremi;
+                ridersSummary.push({ title: "Terorisme & Sabotase", desc: `Rate ${formatPercent(terorRate)}`, premi: tPremi });
+            }
+
+            if (document.getElementById('chkTjh').checked) {
+                const upTjh = parseCurrency(document.getElementById('upTjh').value);
+                const tjhRes = calculateProgressiveTJH(upTjh, isCommercial);
+                document.getElementById('tjhBreakdown').innerHTML = tjhRes.details.length > 0 ? tjhRes.details.join('<br>') : 'Masukkan limit UP TJH.';
+                document.getElementById('tjhWarning').style.display = tjhRes.exceeds100M ? 'block' : 'none';
+                if (tjhRes.exceeds100M) hasUnderwritingWarning = true;
+
+                totalRidersPremi += tjhRes.premi;
+                ridersSummary.push({
+                    title: "TJH Pihak Ketiga",
+                    desc: `UP ${formatRupiah(upTjh)}${tjhRes.exceeds100M ? ' (>100jt: UW Pusat)' : ''}`,
+                    premi: tjhRes.premi
+                });
+            }
+
+            if (document.getElementById('chkPa').checked) {
+                const upDriver = parseCurrency(document.getElementById('upPaDriver').value);
+                const upPass = parseCurrency(document.getElementById('upPaPass').value);
+                const seats = parseInt(document.getElementById('seatCount').value, 10) || 0;
+
+                const premiDriver = upDriver * 0.005;
+                const premiPass = (upPass * 0.001) * seats;
+                const totalPa = premiDriver + premiPass;
+                totalRidersPremi += totalPa;
+
+                if (premiDriver > 0) {
+                    ridersSummary.push({ title: "Kecelakaan Diri Pengemudi", desc: `0,5% × ${formatRupiah(upDriver)}`, premi: premiDriver });
+                }
+                if (premiPass > 0) {
+                    ridersSummary.push({ title: `Kecelakaan Diri Penumpang (${seats} Kursi)`, desc: `0,1% × ${formatRupiah(upPass)} × ${seats}`, premi: premiPass });
+                }
+            }
+
+            if (document.getElementById('chkTjhPass').checked) {
+                const upTjhPass = parseCurrency(document.getElementById('upTjhPass').value);
+                const tjhPassRes = calculateProgressiveTJHPassenger(upTjhPass);
+                document.getElementById('tjhPassBreakdown').innerHTML = tjhPassRes.details.length > 0 ? tjhPassRes.details.join('<br>') : 'Masukkan limit UP TJH Penumpang.';
+                document.getElementById('tjhPassWarning').style.display = tjhPassRes.exceeds100M ? 'block' : 'none';
+                if (tjhPassRes.exceeds100M) hasUnderwritingWarning = true;
+
+                totalRidersPremi += tjhPassRes.premi;
+                ridersSummary.push({
+                    title: "TJH Terhadap Penumpang",
+                    desc: `UP ${formatRupiah(upTjhPass)}${tjhPassRes.exceeds100M ? ' (>100jt: UW Pusat)' : ''}`,
+                    premi: tjhPassRes.premi
+                });
+            }
+
+            // Subtotal, Diskon, Biaya Admin, Grand Total
+            const subtotal = basePremi + totalRidersPremi;
+            const discountPct = parseFloat(document.getElementById('discountPercent').value) || 0;
+            const discountAmount = subtotal * (discountPct / 100);
+            const adminFee = parseCurrency(document.getElementById('adminFee').value);
+            const grandTotal = Math.max(0, subtotal - discountAmount + adminFee);
+
+            // Render Ringkasan di Panel Kanan
+            updateClientHeaderSummary();
+            const covLabel = covType === 'COMPREHENSIVE' ? 'Comprehensive' : 'Total Loss Only (TLO)';
+            const regionLabel = region === 'W1' ? 'Wilayah 1' : (region === 'W2' ? 'Wilayah 2' : 'Wilayah 3');
+            const ageDescLabel = (covType === 'COMPREHENSIVE' && vehicleAge > 0) ? ` • Usia ${vehicleAge} Thn` : '';
+            document.getElementById('sumCovDesc').textContent = `${covLabel} - ${regionLabel}${ageDescLabel}`;
+            document.getElementById('sumKatBadge').textContent = activeKat.name;
+            document.getElementById('sumUp').textContent = formatRupiah(up);
+
+            if (covType === 'COMPREHENSIVE' && vehicleAge > 5) {
+                document.getElementById('sumBaseRate').textContent = `Base ${formatPercent(selectedBaseRate)} + Loading Usia ${ageLoadingFactorPct}% = ${formatPercent(finalBaseRate)}`;
+            } else {
+                document.getElementById('sumBaseRate').textContent = `Rate: ${formatPercent(finalBaseRate)}`;
+            }
+            document.getElementById('sumBasePremi').textContent = formatRupiah(basePremi);
+
+            renderSummaryTotals(ridersSummary, subtotal, discountPct, discountAmount, adminFee, grandTotal, hasUnderwritingWarning);
+            renderReferenceTableReguler(covType, katId);
+
+            // Simpan Format Teks WhatsApp
+            buildWhatsAppTextReguler({
+                clientName: document.getElementById('namaTertanggung').value.trim(),
+                clientCar: document.getElementById('merkKendaraan').value.trim(),
+                covLabel, regionLabel, katName: activeKat.name,
+                covType, vehicleAge, selectedBaseRate, ageLoadingFactorPct, finalBaseRate,
+                up, basePremi,
+                ridersSummary, subtotal, discountPct, discountAmount, adminFee, grandTotal, hasUnderwritingWarning
+            });
+        }
+
+        function updateClientHeaderSummary() {
+            const clientName = document.getElementById('namaTertanggung').value.trim();
+            const clientCar = document.getElementById('merkKendaraan').value.trim();
+            const clientInfoBox = document.getElementById('summaryClientInfo');
+            if (clientName || clientCar) {
+                clientInfoBox.style.display = 'block';
+                document.getElementById('sumClientName').textContent = clientName || 'Calon Tertanggung';
+                document.getElementById('sumClientCar').textContent = clientCar || '';
+            } else {
+                clientInfoBox.style.display = 'none';
+            }
+        }
+
+        function renderSummaryTotals(ridersSummary, subtotal, discountPct, discountAmount, adminFee, grandTotal, hasUnderwritingWarning) {
+            const ridersContainer = document.getElementById('summaryRidersList');
+            ridersContainer.innerHTML = '';
+            ridersSummary.forEach(item => {
+                const row = document.createElement('div');
+                row.className = 'summary-row';
+                row.innerHTML = `
+                    <div class="label">
+                        <strong>+ ${item.title}</strong>
+                        <span>${item.desc}</span>
+                    </div>
+                    <div class="value">${formatRupiah(item.premi)}</div>
+                `;
+                ridersContainer.appendChild(row);
+            });
+
+            document.getElementById('sumSubtotal').textContent = formatRupiah(subtotal);
+
+            const rowDisc = document.getElementById('rowDiscount');
+            if (discountPct > 0) {
+                rowDisc.style.display = 'flex';
+                document.getElementById('sumDiscPct').textContent = discountPct;
+                document.getElementById('sumDiscVal').textContent = '- ' + formatRupiah(discountAmount);
+            } else {
+                rowDisc.style.display = 'none';
+            }
+
+            const rowAdmin = document.getElementById('rowAdminFee');
+            if (adminFee > 0) {
+                rowAdmin.style.display = 'flex';
+                document.getElementById('sumAdminVal').textContent = formatRupiah(adminFee);
+            } else {
+                rowAdmin.style.display = 'none';
+            }
+
+            document.getElementById('sumGrandTotal').textContent = formatRupiah(grandTotal);
+            document.getElementById('underwritingNoticeSummary').style.display = hasUnderwritingWarning ? 'block' : 'none';
+        }
+
+        // 6. RENDER TABEL REFERENSI OTOMATIS
+        function renderReferenceTableReguler(covType, activeKatId) {
+            document.getElementById('refTableTitle').textContent = covType === 'COMPREHENSIVE' ? 'Reguler - Comprehensive' : 'Reguler - Total Loss Only (TLO)';
+            const thead = document.getElementById('refRateTableHead');
+            thead.innerHTML = `
+                <tr>
+                    <th rowspan="2">Kategori</th>
+                    <th rowspan="2">Keterangan / Uang Pertanggungan</th>
+                    <th colspan="2">Wilayah 1</th>
+                    <th colspan="2">Wilayah 2</th>
+                    <th colspan="2">Wilayah 3</th>
+                </tr>
+                <tr>
+                    <th>Bawah</th>
+                    <th>Atas</th>
+                    <th>Bawah</th>
+                    <th>Atas</th>
+                    <th>Bawah</th>
+                    <th>Atas</th>
+                </tr>
+            `;
+
+            const tbody = document.getElementById('refRateTableBody');
+            tbody.innerHTML = '';
+
+            RATE_DATA[covType].forEach(row => {
+                const tr = document.createElement('tr');
+                if (row.id === activeKatId) {
+                    tr.className = 'highlight-row';
+                }
+                tr.innerHTML = `
+                    <td>${row.name}</td>
+                    <td style="text-align:left;">${row.desc}</td>
+                    <td>${formatPercent(row.W1[0])}</td>
+                    <td>${formatPercent(row.W1[1])}</td>
+                    <td>${formatPercent(row.W2[0])}</td>
+                    <td>${formatPercent(row.W2[1])}</td>
+                    <td>${formatPercent(row.W3[0])}</td>
+                    <td>${formatPercent(row.W3[1])}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function renderReferenceTableExclusive(activeKatId) {
+            document.getElementById('refTableTitle').textContent = 'Simas Mobil Exclusive - Comprehensive++';
+            const thead = document.getElementById('refRateTableHead');
+            thead.innerHTML = `
+                <tr>
+                    <th>Kategori TSI</th>
+                    <th>Harga Pertanggungan (TSI)</th>
+                    <th>Wilayah 1</th>
+                    <th>Wilayah 2</th>
+                    <th>Wilayah 3</th>
+                </tr>
+            `;
+
+            const tbody = document.getElementById('refRateTableBody');
+            tbody.innerHTML = '';
+
+            RATE_DATA.EXCLUSIVE.forEach(row => {
+                const tr = document.createElement('tr');
+                if (row.id === activeKatId) {
+                    tr.className = 'highlight-row';
+                }
+                tr.innerHTML = `
+                    <td>${row.name}</td>
+                    <td style="text-align:left;">${row.desc}</td>
+                    <td>${formatPercent(row.W1)}</td>
+                    <td>${formatPercent(row.W2)}</td>
+                    <td>${formatPercent(row.W3)}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // 7. FORMAT PENAWARAN WHATSAPP & CLIPBOARD
+        function buildWhatsAppTextReguler(d) {
+            let lines = [];
+            lines.push(`*SIMULASI PREMI ASURANSI KENDARAAN BERMOTOR*`);
+            lines.push(`*(Produk Reguler - Tarif Dasar OJK)*`);
+            lines.push(`----------------------------------------`);
+            if (d.clientName) lines.push(`Nama Tertanggung : *${d.clientName}*`);
+            if (d.clientCar) lines.push(`Kendaraan        : *${d.clientCar}*`);
+            lines.push(`Pertanggungan    : *${d.covLabel}* (${d.regionLabel} - ${d.katName})`);
+            if (d.covType === 'COMPREHENSIVE' && d.vehicleAge > 0) {
+                lines.push(`Usia Kendaraan   : *${d.vehicleAge} Tahun*`);
+            }
+            lines.push(`Uang Pertanggungan: *${formatRupiah(d.up)}*`);
+            lines.push(``);
+            lines.push(`*RINCIAN PREMI:*`);
+            if (d.covType === 'COMPREHENSIVE' && d.vehicleAge > 5) {
+                lines.push(`• Rate Dasar (${formatPercent(d.selectedBaseRate)}) + Loading Usia ${d.ageLoadingFactorPct}% = *${formatPercent(d.finalBaseRate)}*`);
+                lines.push(`• Premi Pokok : *${formatRupiah(d.basePremi)}*`);
+            } else {
+                lines.push(`• Premi Pokok (${formatPercent(d.finalBaseRate)}) : *${formatRupiah(d.basePremi)}*`);
+            }
+
+            d.ridersSummary.forEach(r => {
+                lines.push(`• ${r.title} (${r.desc}) : *${formatRupiah(r.premi)}*`);
+            });
+
+            lines.push(`----------------------------------------`);
+            lines.push(`Subtotal Premi   : ${formatRupiah(d.subtotal)}`);
+            if (d.discountPct > 0) {
+                lines.push(`Diskon (${d.discountPct}%)     : - ${formatRupiah(d.discountAmount)}`);
+            }
+            if (d.adminFee > 0) {
+                lines.push(`Biaya Polis/Mat. : ${formatRupiah(d.adminFee)}`);
+            }
+            lines.push(`*TOTAL PREMI     : ${formatRupiah(d.grandTotal)}*`);
+            if (d.hasUnderwritingWarning) {
+                lines.push(`_Catatan: Limit TJH > Rp 100 Juta memerlukan persetujuan Underwriting Kantor Pusat._`);
+            }
+            lastCalculationSummaryText = lines.join('\n');
+        }
+
+        function buildWhatsAppTextExclusive(d) {
+            let lines = [];
+            lines.push(`*SIMULASI PREMI SIMAS MOBIL EXCLUSIVE*`);
+            lines.push(`*(PT Asuransi Sinar Mas - RIPLAY Juli 2026)*`);
+            lines.push(`----------------------------------------`);
+            if (d.clientName) lines.push(`Nama Tertanggung : *${d.clientName}*`);
+            if (d.clientCar) lines.push(`Kendaraan        : *${d.clientCar}*`);
+            lines.push(`Penggunaan / Wil : *${d.usageLabel}* • *${d.regionLabel}* (${d.katName})`);
+            if (d.exAge > 0) lines.push(`Usia Kendaraan   : *${d.exAge} Tahun*`);
+            lines.push(`Harga Pertanggungan (TSI) : *${formatRupiah(d.up)}*`);
+            lines.push(``);
+            lines.push(`*RINCIAN PREMI:*`);
+            let rateInfo = `${formatPercent(d.baseCompPlusRate)}`;
+            if (d.ageLoading > 0) rateInfo += ` + Usia ${formatPercent(d.ageLoading)}`;
+            if (d.mazdaLoading > 0) rateInfo += ` + Mazda ${formatPercent(d.mazdaLoading)}`;
+            if (d.ageLoading > 0 || d.mazdaLoading > 0) rateInfo += ` = ${formatPercent(d.totalRate)}`;
+            lines.push(`• Comprehensive++ (${rateInfo}) : *${formatRupiah(d.basePremi)}*`);
+
+            d.ridersSummary.forEach(r => {
+                lines.push(`• ${r.title} : *${formatRupiah(r.premi)}*`);
+            });
+
+            lines.push(`----------------------------------------`);
+            lines.push(`Subtotal Premi   : ${formatRupiah(d.subtotal)}`);
+            if (d.discountPct > 0) {
+                lines.push(`Diskon (${d.discountPct}%)     : - ${formatRupiah(d.discountAmount)}`);
+            }
+            if (d.adminFee > 0) {
+                lines.push(`Biaya Polis/Mat. : ${formatRupiah(d.adminFee)}`);
+            }
+            lines.push(`*TOTAL PREMI     : ${formatRupiah(d.grandTotal)}*`);
+            lines.push(``);
+            lines.push(`_Sudah termasuk: RSMDCC, Banjir/Angin Topan, Gempa Bumi/Tsunami, Derek Kecelakaan (Jabodetabek), Bengkel Authorized, Santunan CTL Rp 20 Jt & Santunan Meninggal Dunia Rp 15 Jt._`);
+            lastCalculationSummaryText = lines.join('\n');
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        function copyToWhatsApp() {
+            const textarea = document.createElement('textarea');
+            textarea.value = lastCalculationSummaryText;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('✅ Rincian penawaran berhasil disalin!');
+            } catch (err) {
+                showToast('❌ Gagal menyalin teks.');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        // 8. RESET & DOWNLOAD FILE HTML OFFLINE
+        function resetForm() {
+            document.getElementById('namaTertanggung').value = '';
+            document.getElementById('merkKendaraan').value = '';
+            document.getElementById('covComp').checked = true;
+            document.getElementById('vehicleType').value = 'NON_BUS_TRUK';
+            document.getElementById('exclusiveUsage').value = 'PRIBADI';
+            document.getElementById('region').value = 'W2';
+            document.getElementById('hargaPertanggungan').value = '250.000.000';
+            document.getElementById('rateMin').checked = true;
+            document.getElementById('regulerVehicleAge').value = '0';
+            toggleCustomRate();
+
+            // Reset Reguler Riders
+            ['chkBanjir', 'chkGempa', 'chkSrcc', 'chkTeror', 'chkTjh', 'chkPa', 'chkTjhPass'].forEach(id => {
+                const el = document.getElementById(id);
+                el.checked = false;
+                toggleRider(id.replace('chk', 'box'), false);
+            });
+
+            // Reset Exclusive Options
+            document.getElementById('exclusiveVehicleAge').value = '0';
+            document.getElementById('chkMazda').checked = false;
+            toggleRider('boxMazda', false);
+
+            ['chkExPaPass', 'chkExPaDriver', 'chkExTpl', 'chkExCtl', 'chkExPaDeath', 'chkExEra'].forEach(id => {
+                const el = document.getElementById(id);
+                el.checked = true;
+                toggleRider(id.replace('chk', 'box'), true);
+            });
+            document.getElementById('exSeatCount').value = '4';
+
+            document.getElementById('adminFee').value = '0';
+            document.getElementById('discountPercent').value = '0';
+
+            calculateAll();
+            showToast('↺ Form telah direset ke pengaturan awal.');
+        }
+
+        function downloadHTML() {
+            const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+            const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'kalkulator_premi_kendaraan.html';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('⬇ Mengunduh file kalkulator_premi_kendaraan.html...');
+        }
+
+        // Jalankan kalkulasi awal saat halaman selesai dimuat
+        window.onload = function() {
+            calculateAll();
+        };
+    </script>
+</body>
+</html>
